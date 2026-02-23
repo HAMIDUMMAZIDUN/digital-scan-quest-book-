@@ -269,20 +269,19 @@
                     </div>
                 </div>
                 <template x-if="sisaKuota<=0">
-                    <div class="mb-4 bg-red-600 text-white p-4 rounded-xl text-center shadow-lg animate-bounce">
-                        <strong class="text-lg">🚫 KUOTA SUDAH HABIS!</strong><br><span class="text-sm">Tamu ini tidak dapat check-in lagi.</span>
+                    <div class="mb-4 bg-amber-500 text-white p-4 rounded-xl text-center shadow">
+                        <strong class="text-lg">⚠️ KUOTA MELEBIHI JATAH!</strong><br><span class="text-sm">Scan tetap dapat dilanjutkan (override kuota).</span>
                     </div>
                 </template>
                 <form method="POST" action="{{ route('server1.checkin') }}" enctype="multipart/form-data">
                     @csrf<input type="hidden" name="guest_id" x-bind:value="selectedGuest.id">
-                    <div class="mb-4" x-show="sisaKuota>0">
+                    <div class="mb-4">
                         <label class="block text-xs font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-2">Jumlah Masuk Sekarang</label>
-                        <input class="block w-full text-center text-4xl font-black border-2 border-emerald-300 dark:border-emerald-700 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-4 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition" type="number" name="pax_in" x-model.number="paxInput" min="1" :max="sisaKuota" required/>
+                        <input class="block w-full text-center text-4xl font-black border-2 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-4 focus:ring-2 outline-none transition" :class="sisaKuota<=0?'border-amber-400 dark:border-amber-600 focus:border-amber-500 focus:ring-amber-500/20':'border-emerald-300 dark:border-emerald-700 focus:border-emerald-500 focus:ring-emerald-500/20'" type="number" name="pax_in" x-model.number="paxInput" min="1" required/>
                     </div>
                     <div class="flex gap-2 pt-3 border-t border-gray-100 dark:border-gray-700 mt-4">
                         <button type="button" x-on:click="$dispatch('close');stopCamera()" class="flex-1 py-3 border-2 border-gray-200 dark:border-gray-600 font-bold rounded-xl text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition text-sm uppercase">Tutup</button>
-                        <button type="submit" x-show="sisaKuota>0" class="flex-1 text-white font-black py-3 rounded-xl uppercase tracking-wide shadow-lg transition hover:opacity-90 active:scale-95 text-sm" style="background:linear-gradient(135deg,#065f46,#10b981)">✓ KONFIRMASI MASUK</button>
-                        <button type="button" x-show="sisaKuota<=0" disabled class="flex-1 bg-gray-300 text-white cursor-not-allowed rounded-xl py-3 text-sm font-bold uppercase">KUOTA HABIS</button>
+                        <button type="submit" class="flex-1 text-white font-black py-3 rounded-xl uppercase tracking-wide shadow-lg transition hover:opacity-90 active:scale-95 text-sm" :style="sisaKuota<=0?'background:linear-gradient(135deg,#b45309,#f59e0b)':'background:linear-gradient(135deg,#065f46,#10b981)'">✓ KONFIRMASI MASUK</button>
                     </div>
                 </form>
             </div>
