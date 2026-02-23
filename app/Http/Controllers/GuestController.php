@@ -260,6 +260,8 @@ class GuestController extends Controller
             'user_id' => Auth::id(),
             'name' => $request->name,
             'pax' => $totalPax, 
+            'pax_online'   => (int)$request->pax_online,
+            'pax_physical' => (int)$request->pax_physical,
             'actual_pax'   => 0, 
             'souvenir_pax' => 0,
             'is_online_invited' => $request->pax_online > 0,
@@ -396,6 +398,8 @@ class GuestController extends Controller
             $pax_physical = (int) $request->pax_physical;
             
             $data['pax'] = $pax_online + $pax_physical;
+            $data['pax_online'] = $pax_online;
+            $data['pax_physical'] = $pax_physical;
             $data['is_online_invited'] = $pax_online > 0;
             $data['is_physical_invited'] = $pax_physical > 0;
             

@@ -80,87 +80,62 @@
                 </div>
             </div>
 
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg" x-data="{ selectedPhotos: [] }">
-                <div class="p-6 text-gray-900">
-                    <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
-                        <div>
-                            <h3 class="text-lg font-bold text-gray-800">Galeri Foto Tamu</h3>
-                            <p class="text-sm text-gray-500">Terdapat {{ $guestsWithPhotos->count() }} foto di server.</p>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <form action="{{ route('admin.cleanup_photos') }}" method="POST" onsubmit="return confirm('Hapus SEMUA foto?');">
-                                @csrf
-                                <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded inline-flex items-center transition shadow-md text-sm">
-                                    Hapus Semua
-                                </button>
-                            </form>
-                            
-                            <form action="{{ route('admin.delete_selected_photos') }}" method="POST" x-show="selectedPhotos.length > 0" onsubmit="return confirm('Hapus foto yang dipilih?');">
-                                @csrf
-                                <template x-for="id in selectedPhotos" :key="id">
-                                    <input type="hidden" name="guest_ids[]" :value="id">
-                                </template>
-                                <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-4 rounded inline-flex items-center transition shadow-md text-sm">
-                                    Hapus Terpilih (<span x-text="selectedPhotos.length"></span>)
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-
-                    @if($guestsWithPhotos->isEmpty())
-                        <div class="py-12 text-center border-2 border-dashed border-gray-200 rounded-lg">
-                            <p class="text-gray-400 italic">Tidak ada foto tamu saat ini.</p>
-                        </div>
-                    @else
-                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                            @foreach($guestsWithPhotos as $guest)
-                                <div class="relative group border rounded-lg overflow-hidden shadow-sm bg-gray-50">
-                                    <div class="absolute top-2 left-2 z-10">
-                                        <input type="checkbox" value="{{ $guest->id }}" x-model="selectedPhotos" class="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
-                                    </div>
-                                    <img src="{{ asset('uploads/guests/' . $guest->photo_path) }}" class="w-full h-32 object-cover">
-                                    <div class="p-2">
-                                        <p class="text-[10px] font-bold truncate uppercase text-gray-700">{{ $guest->name }}</p>
-                                        <p class="text-[8px] text-gray-400">{{ $guest->check_in_at->format('d/m H:i') }}</p>
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
-                    @endif
-                </div>
-            </div>
-        </div>
-
         <x-modal name="create-user-modal" :show="$errors->isNotEmpty()" focusable>
             <div class="p-6">
-                <h2 class="text-lg font-bold text-gray-900 border-b pb-2 mb-4">Buat Akun Baru</h2>
+                <h2 class="text-lg font-bold text-white border-b pb-2 mb-4">Buat Akun Baru</h2>
                 <form method="POST" action="{{ route('admin.users.store') }}">
                     @csrf
                     <div class="space-y-4">
                         <div>
                             <x-input-label for="name" value="Nama Lengkap" />
-                            <x-text-input id="name" class="block mt-1 w-full" type="text" name="name" :value="old('name')" required autofocus />
+                            <x-text-input id="name" class="block mt-1 w-full bg-white text-black" type="text" name="name" :value="old('name')" required autofocus />
                             <x-input-error :messages="$errors->get('name')" class="mt-2" />
                         </div>
                         <div>
                             <x-input-label for="email" value="Email" />
-                            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required />
+                            <x-text-input id="email" class="block mt-1 w-full bg-white text-black" type="email" name="email" :value="old('email')" required />
                             <x-input-error :messages="$errors->get('email')" class="mt-2" />
                         </div>
                         <div>
                             <x-input-label for="role" value="Role" />
-                            <select id="role" name="role" class="block mt-1 w-full border-gray-300 focus:ring-indigo-500 rounded-md shadow-sm">
+                            <select id="role" name="role" class="block mt-1 w-full border-gray-300 focus:ring-indigo-500 rounded-md shadow-sm text-black bg-white">
                                 <option value="user">User (Petugas)</option>
                                 <option value="admin">Admin</option>
                             </select>
                         </div>
                         <div>
                             <x-input-label for="password" value="Password" />
-                            <x-text-input id="password" class="block mt-1 w-full" type="password" name="password" required />
+                            <div class="relative mt-1">
+                                <x-text-input id="password" class="block w-full bg-white text-black pr-10" type="password" name="password" required />
+                                <button type="button" onclick="togglePassword('password', 'eyeIcon1', 'eyeOffIcon1')" class="absolute inset-y-0 right-0 flex items-center px-3 text-gray-500 hover:text-gray-800 focus:outline-none">
+                                    <!-- Eye Icon -->
+                                    <svg id="eyeIcon1" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                    </svg>
+                                    <!-- Eye-Off Icon -->
+                                    <svg id="eyeOffIcon1" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.477 0-8.268-2.943-9.542-7a9.97 9.97 0 012.197-3.608M6.47 6.47A9.97 9.97 0 0112 5c4.477 0 8.268 2.943 9.542 7a9.97 9.97 0 01-1.88 3.18M6.47 6.47L3 3m3.47 3.47l11.06 11.06M3 3l18 18" />
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
                         <div>
                             <x-input-label for="password_confirmation" value="Konfirmasi Password" />
-                            <x-text-input id="password_confirmation" class="block mt-1 w-full" type="password" name="password_confirmation" required />
+                            <div class="relative mt-1">
+                                <x-text-input id="password_confirmation" class="block w-full bg-white text-black pr-10" type="password" name="password_confirmation" required />
+                                <button type="button" onclick="togglePassword('password_confirmation', 'eyeIcon2', 'eyeOffIcon2')" class="absolute inset-y-0 right-0 flex items-center px-3 text-gray-500 hover:text-gray-800 focus:outline-none">
+                                    <!-- Eye Icon -->
+                                    <svg id="eyeIcon2" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                    </svg>
+                                    <!-- Eye-Off Icon -->
+                                    <svg id="eyeOffIcon2" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.477 0-8.268-2.943-9.542-7a9.97 9.97 0 012.197-3.608M6.47 6.47A9.97 9.97 0 0112 5c4.477 0 8.268 2.943 9.542 7a9.97 9.97 0 01-1.88 3.18M6.47 6.47L3 3m3.47 3.47l11.06 11.06M3 3l18 18" />
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
                     </div>
                     <div class="mt-6 flex justify-end gap-3">
@@ -172,3 +147,21 @@
         </x-modal>
     </div>
 </x-app-layout>
+
+<script>
+    function togglePassword(inputId, eyeIconId, eyeOffIconId) {
+        const input = document.getElementById(inputId);
+        const eyeIcon = document.getElementById(eyeIconId);
+        const eyeOffIcon = document.getElementById(eyeOffIconId);
+
+        if (input.type === 'password') {
+            input.type = 'text';
+            eyeIcon.classList.add('hidden');
+            eyeOffIcon.classList.remove('hidden');
+        } else {
+            input.type = 'password';
+            eyeIcon.classList.remove('hidden');
+            eyeOffIcon.classList.add('hidden');
+        }
+    }
+</script>

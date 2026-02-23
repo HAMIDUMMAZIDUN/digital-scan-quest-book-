@@ -40,6 +40,8 @@ class GuestsImport implements ToModel, WithHeadingRow
             'user_id'             => Auth::id(), // ID Pemilik Akun (Multi-User)
             'name'                => $name, 
             'pax'                 => $pax,
+            'pax_online'          => $is_online ? (int)$online_value : 0,
+            'pax_physical'        => $is_fisik  ? (int)$fisik_value  : 0,
             'actual_pax'          => 0, // Default 0 (belum hadir)
             'souvenir_pax'        => 0, // Default 0 (belum ambil)
             'is_online_invited'   => $is_online,

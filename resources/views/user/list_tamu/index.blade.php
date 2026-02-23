@@ -135,15 +135,15 @@
                                 </td>
                                 
                                 <td class="py-1 px-2 border-r border-black text-center bg-transparent">
-                                    @if($guest->is_online_invited)
-                                        <span class="text-green-600 font-bold">✓</span>
+                                    @if(($guest->pax_online ?? 0) > 0)
+                                        <span class="font-black text-lg text-green-700">{{ $guest->pax_online }}</span>
                                     @else
                                         <span class="text-gray-400">-</span>
                                     @endif
                                 </td>
                                 <td class="py-1 px-2 border-r border-black text-center bg-transparent">
-                                    @if($guest->is_physical_invited)
-                                        <span class="text-green-600 font-bold">✓</span>
+                                    @if(($guest->pax_physical ?? 0) > 0)
+                                        <span class="font-black text-lg text-green-700">{{ $guest->pax_physical }}</span>
                                     @else
                                         <span class="text-gray-400">-</span>
                                     @endif
