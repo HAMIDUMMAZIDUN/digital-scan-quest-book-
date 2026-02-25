@@ -36,8 +36,7 @@
          "
          @set-selected-guest.window="
             selectedGuest = $event.detail;
-            let sisa = selectedGuest.pax - selectedGuest.souvenir_pax;
-            paxInput = (sisa > 0) ? 1 : 0;
+            paxInput = 1;
             $dispatch('open-modal', 'checkin-modal');
          "
          @open-history.window="
@@ -314,6 +313,7 @@
                             <th class="py-3 px-4 text-left text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Waktu</th>
                             <th class="py-3 px-4 text-left text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Nama Tamu</th>
                             <th class="py-3 px-4 text-center text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Diambil</th>
+                            <th class="py-3 px-4 text-center text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Status Kuota</th>
                             <th class="py-3 px-4 text-center text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Aksi</th>
                         </tr>
                     </thead>
@@ -361,6 +361,17 @@
                                         </svg>
                                         {{ $log->pax }} Pcs
                                     </span>
+                                </td>
+
+                                {{-- Kolom Status Kuota (mirip halaman scan) --}}
+                                <td class="py-3 px-4 text-center">
+                                    <div class="flex flex-col items-center">
+                                        <span class="text-sm font-black {{ $log->guest->souvenir_pax > $log->guest->pax ? 'text-red-600' : 'text-gray-900 dark:text-white' }}">{{ $log->guest->souvenir_pax }}</span>
+                                        <span class="text-gray-400 text-[10px]">/ {{ $log->guest->pax }}</span>
+                                        @if($log->guest->souvenir_pax > $log->guest->pax)
+                                            <span class="text-[10px] text-red-600 font-bold bg-red-100 px-1.5 py-0.5 rounded-full mt-0.5">OVER</span>
+                                        @endif
+                                    </div>
                                 </td>
 
                                 <td class="py-3 px-4 text-center">
@@ -445,41 +456,36 @@
                     </div>
                 </div>
 
-                {{-- Form atau Pesan Habis --}}
-                <template x-if="selectedGuest.pax - selectedGuest.souvenir_pax > 0">
-                    <form method="GET" action="{{ route('souvenir') }}">
-                        <input type="hidden" name="guest_id" x-bind:value="selectedGuest.id">
-                        <div class="mb-4">
-                            <label class="block text-xs font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-2">
-                                Jumlah Souvenir Diambil
-                            </label>
-                            <input class="block w-full text-center text-4xl font-black border-2 border-purple-300 dark:border-purple-700 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-4 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 outline-none transition"
-                                   type="number" name="pax_in" x-model.number="paxInput"
-                                   min="1" :max="selectedGuest.pax - selectedGuest.souvenir_pax" required/>
-                        </div>
-                        <button type="submit"
-                                class="w-full py-4 text-white font-black text-sm uppercase tracking-widest rounded-xl shadow-lg transition-all hover:opacity-90 active:scale-98"
-                                style="background: linear-gradient(135deg, #7c3aed, #a855f7);">
-                            ✓ SERAHKAN SOUVENIR
-                        </button>
-                    </form>
-                </template>
-
+                {{-- Peringatan jika jatah habis (tapi form tetap tampil) --}}
                 <template x-if="selectedGuest.pax - selectedGuest.souvenir_pax <= 0">
-                    <div class="text-center py-4">
-                        <div class="w-14 h-14 rounded-2xl bg-red-100 dark:bg-red-900/30 flex items-center justify-center mx-auto mb-3">
-                            <svg class="w-7 h-7 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
-                            </svg>
-                        </div>
-                        <h3 class="text-lg font-black text-red-600 uppercase mb-1">Jatah Souvenir Habis!</h3>
-                        <p class="text-sm text-gray-500 dark:text-gray-400 mb-5">Tamu ini sudah mengambil semua jatah souvenir.</p>
-                        <button type="button" x-on:click="$dispatch('close')"
-                                class="w-full py-3 border-2 border-gray-300 dark:border-gray-600 font-bold rounded-xl text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition text-sm uppercase">
-                            Tutup
-                        </button>
+                    <div class="mb-4 bg-amber-500 text-white p-4 rounded-xl text-center shadow">
+                        <strong class="text-lg">⚠️ JATAH SOUVENIR HABIS!</strong><br>
+                        <span class="text-sm">Pengambilan tetap dapat dilanjutkan (override kuota).</span>
                     </div>
                 </template>
+
+                {{-- Form selalu tampil, bisa override kuota --}}
+                <form method="GET" action="{{ route('souvenir') }}">
+                    <input type="hidden" name="guest_id" x-bind:value="selectedGuest.id">
+                    <div class="mb-4">
+                        <label class="block text-xs font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-2">
+                            Jumlah Souvenir Diambil
+                        </label>
+                        <input class="block w-full text-center text-4xl font-black border-2 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-4 focus:ring-2 outline-none transition"
+                               :class="(selectedGuest.pax - selectedGuest.souvenir_pax) <= 0
+                                   ? 'border-amber-400 dark:border-amber-600 focus:border-amber-500 focus:ring-amber-500/20'
+                                   : 'border-purple-300 dark:border-purple-700 focus:border-purple-500 focus:ring-purple-500/20'"
+                               type="number" name="pax_in" x-model.number="paxInput"
+                               min="1" required/>
+                    </div>
+                    <button type="submit"
+                            class="w-full py-4 text-white font-black text-sm uppercase tracking-widest rounded-xl shadow-lg transition-all hover:opacity-90 active:scale-98"
+                            :style="(selectedGuest.pax - selectedGuest.souvenir_pax) <= 0
+                                ? 'background: linear-gradient(135deg, #b45309, #f59e0b);'
+                                : 'background: linear-gradient(135deg, #7c3aed, #a855f7);'">
+                        ✓ SERAHKAN SOUVENIR
+                    </button>
+                </form>
             </div>
         </x-modal>
 

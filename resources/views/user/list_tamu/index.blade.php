@@ -65,11 +65,11 @@
                             @endif
                         </div>
                         <div id="bulk-actions-group" class="hidden gap-2 items-center flex-shrink-0">
-                            <button onclick="submitBulkAction('qr')" class="flex items-center gap-1.5 px-3 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition whitespace-nowrap">
+                            <button type="button" onclick="submitBulkAction('qr')" class="flex items-center gap-1.5 px-3 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition whitespace-nowrap active:scale-95">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3"/></svg> QR (<span class="selected-count-display">0</span>)
                             </button>
-                            <button onclick="submitBulkAction('delete')" class="flex items-center gap-1.5 px-3 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl transition whitespace-nowrap">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg> Hapus
+                            <button type="button" onclick="submitBulkAction('delete')" class="flex items-center gap-1.5 px-3 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl transition whitespace-nowrap active:scale-95">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg> Hapus (<span class="selected-count-display">0</span>)
                             </button>
                         </div>
                     </div>
@@ -126,10 +126,16 @@
                 </div>
             </form>
             {{-- Tombol Aksi Kanan --}}
-            <div class="flex gap-2 mt-3 justify-end">
-                <button x-data="" x-on:click.prevent="$dispatch('open-modal','manual-input-modal')" class="flex items-center gap-1.5 px-3 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition whitespace-nowrap active:scale-95"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>Input</button>
+            <div class="flex flex-wrap gap-2 mt-3 justify-end">
+                <button type="button" x-data="" x-on:click.prevent="$dispatch('open-modal','manual-input-modal')" class="flex items-center gap-1.5 px-3 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition whitespace-nowrap active:scale-95"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>Input</button>
                 <a href="{{ route('guests.export') }}" class="flex items-center gap-1.5 px-3 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition whitespace-nowrap"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>Ekspor</a>
-                <button x-data="" x-on:click.prevent="$dispatch('open-modal','import-guest-modal')" class="flex items-center gap-1.5 px-3 py-2.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl transition whitespace-nowrap"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>Impor</button>
+                <button type="button" x-data="" x-on:click.prevent="$dispatch('open-modal','import-guest-modal')" class="flex items-center gap-1.5 px-3 py-2.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl transition whitespace-nowrap"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>Impor</button>
+                @if($guests->count() > 0)
+                <button type="button" onclick="deleteAllGuests()" class="flex items-center gap-1.5 px-3 py-2.5 bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold rounded-xl transition whitespace-nowrap active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    Hapus Semua ({{ $guests->count() }})
+                </button>
+                @endif
             </div>
         </div>
 
@@ -242,7 +248,18 @@
         </div>
     </div>
 
-    <form id="bulk-action-form" method="POST" class="hidden">@csrf<input type="hidden" name="_method" id="bulk-method" value="POST"><input type="hidden" name="ids" id="bulk-action-ids"></form>
+    <form id="bulk-action-form" method="POST" action="" class="hidden">
+        @csrf
+        <input type="hidden" name="_method" id="bulk-method" value="DELETE">
+        <input type="hidden" name="ids" id="bulk-action-ids">
+    </form>
+
+    {{-- Form khusus Hapus Semua Tamu --}}
+    <form id="delete-all-form" method="POST" action="{{ route('guests.bulk_destroy') }}" class="hidden">
+        @csrf
+        <input type="hidden" name="_method" value="DELETE">
+        <input type="hidden" name="ids" id="delete-all-ids" value="{{ $guests->pluck('id')->join(',') }}">
+    </form>
 
     <x-modal name="manual-input-modal" focusable>
         <div class="p-6">
@@ -291,27 +308,77 @@
             const checkboxes = document.querySelectorAll('.checkbox-item');
             const bulkGroup = document.getElementById('bulk-actions-group');
             const countDisplays = document.querySelectorAll('.selected-count-display');
-            if (selectAll) { selectAll.addEventListener('change', function() { checkboxes.forEach(cb => cb.checked = selectAll.checked); toggle(); }); }
-            checkboxes.forEach(cb => cb.addEventListener('change', toggle));
+
             function toggle() {
                 const count = document.querySelectorAll('.checkbox-item:checked').length;
                 countDisplays.forEach(el => el.innerText = count);
-                if (count > 0) { bulkGroup.classList.remove('hidden'); bulkGroup.classList.add('flex'); }
-                else { bulkGroup.classList.add('hidden'); bulkGroup.classList.remove('flex'); }
+                // Sinkronkan semua elemen .selected-count-display
+                if (count > 0) {
+                    bulkGroup.classList.remove('hidden');
+                    bulkGroup.classList.add('flex');
+                } else {
+                    bulkGroup.classList.add('hidden');
+                    bulkGroup.classList.remove('flex');
+                }
+                // Update state checkbox "select all"
+                if (selectAll) {
+                    const total = checkboxes.length;
+                    selectAll.indeterminate = count > 0 && count < total;
+                    selectAll.checked = count === total && total > 0;
+                }
             }
+
+            if (selectAll) {
+                selectAll.addEventListener('change', function() {
+                    checkboxes.forEach(cb => cb.checked = selectAll.checked);
+                    toggle();
+                });
+            }
+
+            checkboxes.forEach(cb => cb.addEventListener('change', toggle));
+
+            // Jalankan toggle sekali saat load untuk sinkronisasi awal
+            toggle();
         });
+
         function submitBulkAction(type) {
             const ids = Array.from(document.querySelectorAll('.checkbox-item:checked')).map(cb => cb.value);
-            if (!ids.length) return;
-            const form = document.getElementById('bulk-action-form');
-            document.getElementById('bulk-action-ids').value = ids.join(',');
-            if (type === 'delete') {
-                if (!confirm('Hapus ' + ids.length + ' tamu terpilih?')) return;
-                form.action = "{{ route('guests.bulk_destroy') }}"; document.getElementById('bulk-method').value = 'DELETE'; form.target = '_self'; form.submit();
-            } else {
-                form.action = "{{ route('guests.bulk_qr') }}"; document.getElementById('bulk-method').value = 'POST'; form.target = '_blank'; form.submit();
-                setTimeout(() => { form.target = '_self'; }, 200);
+            if (!ids.length) {
+                alert('Pilih minimal satu tamu terlebih dahulu!');
+                return;
             }
+
+            const form = document.getElementById('bulk-action-form');
+
+            if (type === 'delete') {
+                if (!confirm('Hapus ' + ids.length + ' tamu terpilih secara permanen?\n\nTindakan ini tidak dapat dibatalkan!')) return;
+                document.getElementById('bulk-action-ids').value = ids.join(',');
+                document.getElementById('bulk-method').value = 'DELETE';
+                form.action = "{{ route('guests.bulk_destroy') }}";
+                form.method = 'POST';
+                form.target = '_self';
+                form.submit();
+            } else if (type === 'qr') {
+                document.getElementById('bulk-action-ids').value = ids.join(',');
+                document.getElementById('bulk-method').value = 'POST';
+                form.action = "{{ route('guests.bulk_qr') }}";
+                form.method = 'POST';
+                form.target = '_blank';
+                form.submit();
+                setTimeout(() => { form.target = '_self'; }, 500);
+            }
+        }
+
+        function deleteAllGuests() {
+            const total = document.querySelectorAll('.checkbox-item').length;
+            if (total === 0) {
+                alert('Tidak ada data tamu untuk dihapus.');
+                return;
+            }
+            if (!confirm('PERHATIAN!\n\nAnda akan menghapus SEMUA ' + total + ' tamu secara permanen.\n\nData yang sudah dihapus tidak dapat dikembalikan!\n\nKetuk OK untuk melanjutkan.')) return;
+            // Konfirmasi kedua agar tidak tidak sengaja menghapus semua
+            if (!confirm('Konfirmasi terakhir: Hapus semua ' + total + ' tamu?')) return;
+            document.getElementById('delete-all-form').submit();
         }
     </script>
 </x-app-layout>
