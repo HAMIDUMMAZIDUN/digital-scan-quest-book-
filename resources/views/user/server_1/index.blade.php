@@ -93,11 +93,11 @@
                 </label>
                 <div class="relative group">
                     <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none"><svg class="w-5 h-5 text-emerald-400 group-focus-within:text-emerald-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg></div>
-                    <form method="GET" action="{{ route('server1') }}">
+                    <div>
                         <input type="text" id="search-input" name="search"
                                class="block w-full py-4 pl-12 pr-4 text-base font-semibold text-gray-900 dark:text-white bg-white dark:bg-gray-800 border-2 border-emerald-200 dark:border-emerald-800 rounded-xl shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 dark:focus:border-emerald-500 transition-all outline-none placeholder-gray-400"
                                placeholder="Scan Barcode / Ketik Nama Tamu..." autofocus autocomplete="off">
-                    </form>
+                    </div>
                 </div>
                 <div id="autocomplete-results" class="hidden absolute w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-2xl mt-1.5 max-h-64 overflow-y-auto z-50 divide-y divide-gray-100 dark:divide-gray-700"></div>
             </div>
@@ -382,6 +382,19 @@
             const resultsDiv = document.getElementById('autocomplete-results');
             let debounceTimer;
             searchInput.focus();
+            
+            // Mencegah submit otomatis ketika enter dari scanner ditekan
+            searchInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const query = this.value;
+                    if (query.length >= 2) {
+                        clearTimeout(debounceTimer);
+                        fetchResults(query);
+                    }
+                }
+            });
+
             searchInput.addEventListener('input', function() {
                 const query = this.value;
                 clearTimeout(debounceTimer);
@@ -404,9 +417,15 @@
                             });
                             resultsDiv.appendChild(item);
                         });
+                        
+                        // Tambahkan tombol input manual jika hasil yang mirip bukan orang yang dimaksud
+                        const manualItem = document.createElement('div');
+                        manualItem.className = 'p-3 bg-gray-50 border-t border-gray-200 text-center cursor-pointer hover:bg-gray-100 transition-colors';
+                        manualItem.innerHTML = `<button type="button" onclick="openManualInput('${query}')" class="text-sm font-bold text-emerald-600 hover:text-emerald-800 underline underline-offset-2">+ Input Manual untuk "${query}"?</button>`;
+                        resultsDiv.appendChild(manualItem);
                     } else {
                         resultsDiv.classList.remove('hidden');
-                        resultsDiv.innerHTML = `<div class="p-4 text-center"><p class="text-sm text-gray-500 mb-2">Tamu tidak ditemukan</p><button onclick="openManualInput('${query}')" class="text-sm font-bold text-emerald-600 hover:text-emerald-800 underline underline-offset-2">+ Input Manual?</button></div>`;
+                        resultsDiv.innerHTML = `<div class="p-4 text-center"><p class="text-sm text-gray-500 mb-2">Tamu tidak ditemukan</p><button type="button" onclick="openManualInput('${query}')" class="text-sm font-bold text-emerald-600 hover:text-emerald-800 underline underline-offset-2">+ Input Manual?</button></div>`;
                     }
                 }).catch(e => console.error(e));
             }
