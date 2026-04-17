@@ -62,6 +62,7 @@
                         <tr class="bg-gray-50 dark:bg-gray-700/50">
                             <th class="py-3 px-5 text-left text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Nama / Akun</th>
                             <th class="py-3 px-4 text-left text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Email</th>
+                            <th class="py-3 px-4 text-left text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Link Undangan</th>
                             <th class="py-3 px-4 text-center text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Role</th>
                             <th class="py-3 px-4 text-center text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Aksi</th>
                         </tr>
@@ -82,6 +83,13 @@
                                 </div>
                             </td>
                             <td class="py-3.5 px-4"><p class="text-sm text-gray-600 dark:text-gray-400">{{ $user->email }}</p></td>
+                            <td class="py-3.5 px-4">
+                                @if($user->invitation_link)
+                                    <p class="text-xs text-indigo-600 dark:text-indigo-400 font-medium truncate max-w-[150px]" title="{{ $user->invitation_link }}">{{ $user->invitation_link }}</p>
+                                @else
+                                    <span class="text-xs text-gray-400 italic">Belum diatur</span>
+                                @endif
+                            </td>
                             <td class="py-3.5 px-4 text-center">
                                 <span class="px-3 py-1 text-xs font-bold rounded-full {{ $user->role === 'admin' ? 'bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800' : 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800' }}">
                                     {{ ucfirst($user->role) }}
@@ -125,6 +133,13 @@
                 </div>
                 <form method="POST" action="{{ route('admin.users.store') }}">
                     @csrf
+                    {{-- Error summary --}}
+                    @if($errors->isNotEmpty())
+                    <div class="mb-3 flex items-start gap-2 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700 text-red-700 dark:text-red-300 px-3 py-2.5 rounded-xl text-xs font-semibold">
+                        <svg class="w-4 h-4 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <ul class="list-disc list-inside space-y-0.5">@foreach($errors->all() as $err)<li>{{ $err }}</li>@endforeach</ul>
+                    </div>
+                    @endif
                     <div class="space-y-4">
                         <div>
                             <x-input-label for="name" value="Nama Lengkap"/>
@@ -144,7 +159,13 @@
                             </select>
                         </div>
                         <div>
-                            <x-input-label for="password" value="Password"/>
+                            <x-input-label for="invitation_link" value="Link Undangan Custom (Opsional)"/>
+                            <x-text-input id="invitation_link" class="block mt-1 w-full bg-white dark:bg-gray-700 text-black dark:text-white" type="text" name="invitation_link" :value="old('invitation_link')" placeholder="https://menujuacara.my.id/winne-rizqon"/>
+                            <p class="text-[10px] text-gray-500 mt-1">* Link dasar yang akan digunakan untuk generate link tamu</p>
+                            <x-input-error :messages="$errors->get('invitation_link')" class="mt-1"/>
+                        </div>
+                        <div>
+                            <x-input-label for="password" value="Password (min. 8 karakter)"/>
                             <div class="relative mt-1">
                                 <x-text-input id="password" class="block w-full bg-white dark:bg-gray-700 text-black dark:text-white pr-10" type="password" name="password" required/>
                                 <button type="button" onclick="togglePassword('password','eyeIcon1','eyeOffIcon1')" class="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 hover:text-gray-700 dark:hover:text-gray-300">
@@ -152,6 +173,7 @@
                                     <svg id="eyeOffIcon1" class="h-5 w-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.477 0-8.268-2.943-9.542-7a9.97 9.97 0 012.197-3.608M6.47 6.47A9.97 9.97 0 0112 5c4.477 0 8.268 2.943 9.542 7a9.97 9.97 0 01-1.88 3.18M6.47 6.47L3 3m3.47 3.47l11.06 11.06M3 3l18 18"/></svg>
                                 </button>
                             </div>
+                            <x-input-error :messages="$errors->get('password')" class="mt-1"/>
                         </div>
                         <div>
                             <x-input-label for="password_confirmation" value="Konfirmasi Password"/>

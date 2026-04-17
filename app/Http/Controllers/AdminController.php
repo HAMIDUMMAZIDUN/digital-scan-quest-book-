@@ -28,17 +28,19 @@ class AdminController extends Controller
     {
         try {
             $request->validate([
-                'name'     => ['required', 'string', 'max:255'],
-                'email'    => ['required', 'string', 'email', 'max:255', 'unique:' . User::class],
-                'password' => ['required', 'confirmed', Rules\Password::defaults()],
-                'role'     => ['required', 'in:admin,user'],
+                'name'            => ['required', 'string', 'max:255'],
+                'email'           => ['required', 'string', 'email', 'max:255', 'unique:' . User::class],
+                'password'        => ['required', 'confirmed', Rules\Password::defaults()],
+                'role'            => ['required', 'in:admin,user'],
+                'invitation_link' => ['nullable', 'string', 'max:500'],
             ]);
 
             User::create([
-                'name'     => $request->name,
-                'email'    => $request->email,
-                'password' => Hash::make($request->password),
-                'role'     => $request->role,
+                'name'            => $request->name,
+                'email'           => $request->email,
+                'password'        => Hash::make($request->password),
+                'role'            => $request->role,
+                'invitation_link' => $request->invitation_link,
             ]);
 
             return redirect()->route('admin.dashboard')->with('success', 'Akun user berhasil dibuat!');

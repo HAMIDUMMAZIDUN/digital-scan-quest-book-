@@ -24,6 +24,7 @@ class User extends Authenticatable
         'event_date',     
         'event_location',
         'role',
+        'invitation_link',
     ];
 
     /**

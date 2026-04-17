@@ -4,13 +4,16 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Carbon\Carbon;
 
 class GuestSeeder extends Seeder
 {
     public function run(): void
     {
+        Schema::disableForeignKeyConstraints();
         DB::table('guests')->truncate();
+        Schema::enableForeignKeyConstraints();
         $vip_guests = [
             'VIP DR. DINAN BAGJA NUGRAHA, MM.KES',
             'VIP ERWIN KURNIAWAN, S.KEP',

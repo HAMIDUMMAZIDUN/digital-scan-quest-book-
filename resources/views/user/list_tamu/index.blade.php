@@ -194,6 +194,11 @@
                                     <button x-on:click.prevent="$dispatch('open-modal','edit-guest-{{ $guest->id }}')" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-900/30 text-amber-600 hover:bg-amber-100 border border-amber-200 dark:border-amber-800 transition hover:scale-105 active:scale-95" title="Edit">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                                     </button>
+                                    @if(Auth::user()->invitation_link)
+                                        <button onclick="copyInvitation('{{ Auth::user()->invitation_link }}', '{{ $guest->name }}')" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 hover:bg-emerald-100 border border-emerald-200 dark:border-emerald-800 transition hover:scale-105 active:scale-95" title="Copy Link Undangan">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m-5 4h5m-5 4h5m1 8l-4-4m0 0l4-4m-4 4h12"/></svg>
+                                        </button>
+                                    @endif
                                     <button x-on:click.prevent="$dispatch('open-modal','delete-guest-{{ $guest->id }}')" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-red-50 dark:bg-red-900/30 text-red-600 hover:bg-red-100 border border-red-200 dark:border-red-800 transition hover:scale-105 active:scale-95" title="Hapus">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                     </button>
@@ -379,6 +384,31 @@
             // Konfirmasi kedua agar tidak tidak sengaja menghapus semua
             if (!confirm('Konfirmasi terakhir: Hapus semua ' + total + ' tamu?')) return;
             document.getElementById('delete-all-form').submit();
+        }
+
+        function copyInvitation(baseUrl, guestName) {
+            try {
+                // Strip trailing slash then parse
+                const url = new URL(baseUrl.trim().replace(/\/$/, ''));
+                // Always set/replace the 'to' param so it never duplicates
+                url.searchParams.set('to', guestName);
+                const finalUrl = url.toString();
+                navigator.clipboard.writeText(finalUrl).then(() => {
+                    alert('Link undangan berhasil disalin!\n\n' + finalUrl);
+                }).catch(() => {
+                    prompt('Salin link berikut secara manual:', finalUrl);
+                });
+            } catch (e) {
+                // Fallback: simple string replacement
+                const sep = baseUrl.includes('?') ? '&' : '?';
+                const cleaned = baseUrl.split('?')[0];
+                const finalUrl = cleaned + '?to=' + encodeURIComponent(guestName);
+                navigator.clipboard.writeText(finalUrl).then(() => {
+                    alert('Link undangan berhasil disalin!\n\n' + finalUrl);
+                }).catch(() => {
+                    prompt('Salin link berikut secara manual:', finalUrl);
+                });
+            }
         }
     </script>
 </x-app-layout>
