@@ -1,4 +1,4 @@
-<x-app-layout>
+﻿<x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 dark:text-white leading-tight">{{ __('Scan Check-In') }}</h2>
     </x-slot>
@@ -30,12 +30,14 @@
                 let v=fromCheckin?this.$refs.videoElementCheckin:this.$refs.videoElement,c=fromCheckin?this.$refs.canvasElementCheckin:this.$refs.canvasElement;
                 if(v&&v.srcObject){c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0,c.width,c.height);this.photoPreview=c.toDataURL('image/jpeg');c.toBlob(b=>{const f=new File([b],'wajah_tamu.jpg',{type:'image/jpeg'});const dt=new DataTransfer();dt.items.add(f);const inp=document.getElementById(fromCheckin?'checkin_photo_input':'table_photo_input');if(inp)inp.files=dt.files;},'image/jpeg');this.stopCamera();}
             },
-            resetCheckinForm(){this.paxInput=1;this.photoPreview=null;this.checkinCameraActive=false;let f=document.getElementById('checkin_photo_input');if(f)f.value='';}
+            resetCheckinForm(){this.paxInput=1;this.photoPreview=null;this.checkinCameraActive=false;let f=document.getElementById('checkin_photo_input');if(f)f.value='';},
+             activeTab:'scan'
          }"
          x-init="if(autoOpenName){$dispatch('open-modal','manual-input-modal');}"
          @set-selected-guest.window="selectedGuest=$event.detail;resetCheckinForm();$dispatch('open-modal','checkin-modal');"
          @open-history.window="historyGuest.name=$event.detail.name;isLoadingHistory=true;$dispatch('open-modal','history-modal');fetch(`/guests/${$event.detail.id}/history`).then(r=>r.json()).then(d=>{historyGuest.logs=d;isLoadingHistory=false;}).catch(e=>{console.error(e);isLoadingHistory=false;});"
          @open-manual-input.window="$dispatch('open-modal','manual-input-modal');">
+
 
         {{-- HERO --}}
         <div class="relative overflow-hidden rounded-2xl mb-6" style="background:linear-gradient(135deg,#065f46,#059669,#10b981)">
@@ -57,7 +59,22 @@
             </div>
         </div>
 
-        {{-- FLASH MESSAGES --}}
+        {{-- TAB MENU --}}
+        <div class="flex gap-2 mb-4">
+            <button @click="activeTab='scan'" :class="activeTab==='scan'?'bg-emerald-600 text-white shadow-md':'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700'" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+                Scanner / Ketik
+            </button>
+            <button @click="activeTab='mobile'" :class="activeTab==='mobile'?'bg-blue-600 text-white shadow-md':'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700'" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                Scan via Kamera HP
+            </button>
+        </div>
+
+        {{-- TAB: SCANNER/KETIK --}}
+        <div x-show="activeTab==='scan'">
+
+
         @if(session('success'))
         <div class="mb-5 flex items-start gap-3 bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 px-4 py-3.5 rounded-xl" x-data x-init="setTimeout(()=>$el.remove(),7000)">
             <div class="flex-shrink-0 w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-800 flex items-center justify-center"><svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></div>
@@ -122,14 +139,41 @@
                     <template x-for="guest in searchResults" :key="guest.id">
                         <div class="p-3 hover:bg-gray-50 dark:hover:bg-gray-700 flex justify-between items-center transition-colors cursor-pointer" @click="filterQuery=guest.name;searchResults=[]">
                             <div><p class="font-bold text-gray-900 dark:text-white text-sm uppercase" x-text="guest.name"></p><p class="text-xs text-gray-500 dark:text-gray-400">Total Pax: <span class="font-semibold" x-text="guest.pax"></span></p></div>
-                            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full" :class="guest.actual_pax>0?'bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300':'bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300'" x-text="guest.actual_pax>0?'✓ SUDAH MASUK':'✗ BELUM'"></span>
+                            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full" :class="guest.actual_pax>0?'bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300':'bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300'" x-text="guest.actual_pax>0?'âœ“ SUDAH MASUK':'âœ— BELUM'"></span>
                         </div>
                     </template>
                 </div>
             </div>
         </div>
 
-        {{-- FILTER TANGGAL --}}
+        </div>
+
+        {{-- TAB: MOBILE QR SCAN --}}
+        <div x-show="activeTab==='mobile'" x-cloak>
+            <div class="bg-white dark:bg-gray-800 rounded-2xl border border-blue-200 dark:border-blue-800 shadow-sm overflow-hidden mb-4">
+                <div class="px-4 py-3 flex items-center gap-3 border-b border-blue-100 dark:border-blue-800" style="background:linear-gradient(135deg,#1d4ed8,#3b82f6)">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <p class="text-white font-bold text-sm">Scan QR dengan Kamera HP</p>
+                </div>
+                <div class="p-4">
+                    <div id="mobile-qr-reader" class="w-full rounded-xl overflow-hidden bg-gray-900" style="min-height:260px;position:relative">
+                        <video id="mobile-qr-video" class="w-full rounded-xl" autoplay playsinline muted style="display:block;max-height:320px;object-fit:cover"></video>
+                        <canvas id="mobile-qr-canvas" style="display:none"></canvas>
+                        <div id="mobile-qr-overlay" class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                            <div class="w-48 h-48 border-4 border-blue-400 rounded-2xl opacity-80" style="box-shadow:0 0 0 2000px rgba(0,0,0,0.4)"></div>
+                        </div>
+                    </div>
+                    <div id="mobile-qr-status" class="mt-3 text-center text-sm text-gray-500 dark:text-gray-400 font-medium">Arahkan kamera ke QR Code tamu...</div>
+                    <div class="flex gap-2 mt-3">
+                        <button onclick="startMobileQR()" id="btn-start-mobile-qr" class="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs transition active:scale-95">â–¶ Mulai Scan</button>
+                        <button onclick="stopMobileQR()" id="btn-stop-mobile-qr" class="flex-1 py-2.5 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 font-bold rounded-xl text-xs transition active:scale-95" style="display:none">â¹ Stop</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- FLASH MESSAGES (inside scan tab, always visible) --}}
+
         <form method="GET" action="{{ route('server1') }}" id="date-filter-form" class="mb-5">
             <div class="flex flex-wrap gap-2 items-center p-3 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-xl">
                 <div class="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
@@ -203,6 +247,7 @@
                         <tr class="bg-gray-50 dark:bg-gray-700/50">
                             <th class="py-3 px-3 text-center text-xs font-bold text-gray-400 uppercase">No</th>
                             <th class="py-3 px-4 text-left text-xs font-bold text-gray-400 uppercase">Waktu</th>
+                            <th class="py-3 px-3 text-center text-xs font-bold text-gray-400 uppercase w-14">Foto</th>
                             <th class="py-3 px-4 text-left text-xs font-bold text-gray-400 uppercase">Nama Tamu</th>
                             <th class="py-3 px-3 text-center text-xs font-bold text-gray-400 uppercase">Jumlah</th>
                             <th class="py-3 px-3 text-center text-xs font-bold text-gray-400 uppercase">Status Kuota</th>
@@ -221,6 +266,13 @@
                                     <span class="font-mono text-sm font-bold text-gray-800 dark:text-gray-200">{{ \Carbon\Carbon::parse($log->created_at)->timezone('Asia/Jakarta')->format('H:i:s') }}</span>
                                 </div>
                                 <p class="text-xs text-gray-400 font-mono pl-3.5 mt-0.5">{{ \Carbon\Carbon::parse($log->created_at)->timezone('Asia/Jakarta')->format('d M Y') }}</p>
+                            </td>
+                            <td class="py-3 px-3 text-center">
+                                @if($log->guest->photo_path)
+                                    <img src="{{ asset('uploads/guests/' . $log->guest->photo_path) }}" class="w-10 h-10 object-cover rounded-full mx-auto border-2 border-emerald-200 cursor-pointer hover:scale-110 transition shadow-sm" title="{{ $log->guest->name }}" onclick="window.open(this.src, '_blank')">
+                                @else
+                                    <div class="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center mx-auto text-gray-400 text-xs font-black">{{ substr($log->guest->name,0,1) }}</div>
+                                @endif
                             </td>
                             <td class="py-3 px-4"><p class="text-sm font-bold text-gray-900 dark:text-white uppercase">{{ $log->guest->name }}</p></td>
                             <td class="py-3 px-3 text-center"><span class="inline-flex items-center gap-1 bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-400 text-sm font-black px-3 py-1 rounded-full">+{{ $log->pax }} Org</span></td>
@@ -270,7 +322,7 @@
                 </div>
                 <template x-if="sisaKuota<=0">
                     <div class="mb-4 bg-amber-500 text-white p-4 rounded-xl text-center shadow">
-                        <strong class="text-lg">⚠️ KUOTA MELEBIHI JATAH!</strong><br><span class="text-sm">Scan tetap dapat dilanjutkan (override kuota).</span>
+                        <strong class="text-lg">âš ï¸ KUOTA MELEBIHI JATAH!</strong><br><span class="text-sm">Scan tetap dapat dilanjutkan (override kuota).</span>
                     </div>
                 </template>
                 <form method="POST" action="{{ route('server1.checkin') }}" enctype="multipart/form-data">
@@ -279,9 +331,35 @@
                         <label class="block text-xs font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-2">Jumlah Masuk Sekarang</label>
                         <input class="block w-full text-center text-4xl font-black border-2 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-4 focus:ring-2 outline-none transition" :class="sisaKuota<=0?'border-amber-400 dark:border-amber-600 focus:border-amber-500 focus:ring-amber-500/20':'border-emerald-300 dark:border-emerald-700 focus:border-emerald-500 focus:ring-emerald-500/20'" type="number" name="pax_in" x-model.number="paxInput" min="1" required/>
                     </div>
+                    {{-- FOTO TAMU --}}
+                    <div class="mb-4">
+                        <label class="block text-xs font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-2">ðŸ“· Foto Tamu (Opsional)</label>
+                        <div x-show="!checkinCameraActive && !photoPreview" class="flex gap-2">
+                            <button type="button" @click="startCamera(true)" class="flex-1 flex items-center justify-center gap-2 py-2.5 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 font-bold rounded-xl text-xs transition active:scale-95">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                Ambil Foto
+                            </button>
+                        </div>
+                        {{-- Kamera aktif --}}
+                        <div x-show="checkinCameraActive && !photoPreview">
+                            <video x-ref="videoElementCheckin" autoplay playsinline muted class="w-full rounded-xl bg-black" style="max-height:240px;object-fit:cover"></video>
+                            <canvas x-ref="canvasElementCheckin" style="display:none"></canvas>
+                            <div class="flex gap-2 mt-2">
+                                <button type="button" @click="takePicture(true)" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs transition">ðŸ“¸ Ambil Foto</button>
+                                <button type="button" @click="stopCamera()" class="py-2.5 px-4 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 font-bold rounded-xl text-xs transition">Batal</button>
+                            </div>
+                        </div>
+                        {{-- Preview foto --}}
+                        <div x-show="photoPreview" class="relative">
+                            <img :src="photoPreview" class="w-full rounded-xl object-cover border-2 border-emerald-300" style="max-height:200px">
+                            <button type="button" @click="photoPreview=null;let f=document.getElementById('checkin_photo_input');if(f)f.value='';" class="absolute top-2 right-2 w-7 h-7 bg-red-600 text-white rounded-full flex items-center justify-center text-xs font-bold hover:bg-red-700 transition">âœ•</button>
+                            <p class="text-xs text-emerald-600 font-semibold mt-1 text-center">âœ“ Foto siap disimpan</p>
+                        </div>
+                        <input type="file" id="checkin_photo_input" name="photo" accept="image/*" style="display:none">
+                    </div>
                     <div class="flex gap-2 pt-3 border-t border-gray-100 dark:border-gray-700 mt-4">
                         <button type="button" x-on:click="$dispatch('close');stopCamera()" class="flex-1 py-3 border-2 border-gray-200 dark:border-gray-600 font-bold rounded-xl text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition text-sm uppercase">Tutup</button>
-                        <button type="submit" class="flex-1 text-white font-black py-3 rounded-xl uppercase tracking-wide shadow-lg transition hover:opacity-90 active:scale-95 text-sm" :style="sisaKuota<=0?'background:linear-gradient(135deg,#b45309,#f59e0b)':'background:linear-gradient(135deg,#065f46,#10b981)'">✓ KONFIRMASI MASUK</button>
+                        <button type="submit" class="flex-1 text-white font-black py-3 rounded-xl uppercase tracking-wide shadow-lg transition hover:opacity-90 active:scale-95 text-sm" :style="sisaKuota<=0?'background:linear-gradient(135deg,#b45309,#f59e0b)':'background:linear-gradient(135deg,#065f46,#10b981)'">âœ“ KONFIRMASI MASUK</button>
                     </div>
                 </form>
             </div>
@@ -410,7 +488,7 @@
                             const sisa = guest.pax - (guest.actual_pax || 0), isFull = sisa <= 0;
                             const item = document.createElement('div');
                             item.className = `flex items-center justify-between p-3 cursor-pointer hover:bg-emerald-50 transition-colors ${isFull ? 'bg-red-50' : 'bg-white'}`;
-                            item.innerHTML = `<div><p class="font-bold text-sm text-gray-900 uppercase">${guest.name}</p><p class="text-xs font-semibold mt-0.5 ${isFull ? 'text-red-500' : 'text-emerald-600'}">${isFull ? '✗ Kuota Penuh' : '✓ Sisa: ' + sisa + ' orang'}</p></div><span class="text-xs font-bold px-2.5 py-1 rounded-full ${isFull ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}">Total: ${guest.pax}</span>`;
+                            item.innerHTML = `<div><p class="font-bold text-sm text-gray-900 uppercase">${guest.name}</p><p class="text-xs font-semibold mt-0.5 ${isFull ? 'text-red-500' : 'text-emerald-600'}">${isFull ? 'âœ— Kuota Penuh' : 'âœ“ Sisa: ' + sisa + ' orang'}</p></div><span class="text-xs font-bold px-2.5 py-1 rounded-full ${isFull ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}">Total: ${guest.pax}</span>`;
                             item.addEventListener('click', () => {
                                 window.dispatchEvent(new CustomEvent('set-selected-guest', { detail: { id: guest.id, name: guest.name, pax: guest.pax, actual_pax: guest.actual_pax || 0 } }));
                                 resultsDiv.classList.add('hidden'); searchInput.value = '';
@@ -439,4 +517,91 @@
         });
     </script>
 
+    {{-- jsQR untuk Mobile QR Scan --}}
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <script>
+        let mobileQRStream = null;
+        let mobileQRAnimFrame = null;
+        let mobileQRScanning = false;
+
+        function startMobileQR() {
+            const video = document.getElementById('mobile-qr-video');
+            const status = document.getElementById('mobile-qr-status');
+            const btnStart = document.getElementById('btn-start-mobile-qr');
+            const btnStop = document.getElementById('btn-stop-mobile-qr');
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                status.textContent = 'âš ï¸ Browser tidak mendukung akses kamera.';
+                return;
+            }
+
+            navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+                .then(stream => {
+                    mobileQRStream = stream;
+                    mobileQRScanning = true;
+                    video.srcObject = stream;
+                    video.play();
+                    btnStart.style.display = 'none';
+                    btnStop.style.display = 'block';
+                    status.innerHTML = '<span class="animate-pulse text-blue-600 font-bold">ðŸ“· Arahkan kamera ke QR Code...</span>';
+                    requestAnimationFrame(scanMobileQRFrame);
+                })
+                .catch(err => {
+                    status.textContent = 'âš ï¸ Gagal mengakses kamera: ' + err.message;
+                });
+        }
+
+        function scanMobileQRFrame() {
+            if (!mobileQRScanning) return;
+            const video = document.getElementById('mobile-qr-video');
+            const canvas = document.getElementById('mobile-qr-canvas');
+            const status = document.getElementById('mobile-qr-status');
+
+            if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const code = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'dontInvert' });
+
+                if (code && code.data) {
+                    stopMobileQR();
+                    status.innerHTML = '<span class="text-emerald-600 font-bold">âœ“ QR terdeteksi: ' + code.data + '</span>';
+                    // Proses hasil scan: cari tamu berdasarkan QR code data
+                    fetch(`{{ route('guests.ajax_search') }}?query=${encodeURIComponent(code.data)}`)
+                        .then(r => r.json())
+                        .then(data => {
+                            if (data.length > 0) {
+                                const guest = data[0];
+                                window.dispatchEvent(new CustomEvent('set-selected-guest', {
+                                    detail: { id: guest.id, name: guest.name, pax: guest.pax, actual_pax: guest.actual_pax || 0 }
+                                }));
+                                status.innerHTML = '<span class="text-emerald-600 font-bold">âœ“ Tamu ditemukan: ' + guest.name + '</span>';
+                            } else {
+                                status.innerHTML = '<span class="text-red-500 font-bold">âœ— Tamu tidak ditemukan untuk kode: ' + code.data + '</span>';
+                                setTimeout(() => { startMobileQR(); }, 2000);
+                            }
+                        });
+                    return;
+                }
+            }
+            mobileQRAnimFrame = requestAnimationFrame(scanMobileQRFrame);
+        }
+
+        function stopMobileQR() {
+            mobileQRScanning = false;
+            if (mobileQRStream) {
+                mobileQRStream.getTracks().forEach(t => t.stop());
+                mobileQRStream = null;
+            }
+            if (mobileQRAnimFrame) cancelAnimationFrame(mobileQRAnimFrame);
+            const btnStart = document.getElementById('btn-start-mobile-qr');
+            const btnStop = document.getElementById('btn-stop-mobile-qr');
+            if (btnStart) btnStart.style.display = 'block';
+            if (btnStop) btnStop.style.display = 'none';
+        }
+    </script>
+
 </x-app-layout>
+

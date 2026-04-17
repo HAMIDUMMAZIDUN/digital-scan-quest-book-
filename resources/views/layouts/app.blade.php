@@ -76,7 +76,7 @@
                 <h1 class="text-lg md:text-xl font-bold tracking-tight text-gray-900 dark:text-white leading-tight">
                     DIGITAL GUESTBOOK BY BIRU ID
                     <span class="block md:inline text-xs md:text-sm font-normal text-blue-600 dark:text-blue-400 md:ml-2">
-                        IG : BY BIRU ID - WA : 0895707266665
+                        IG : BY BIRU ID - WA : 089526216334
                     </span>
                 </h1>
             </div>

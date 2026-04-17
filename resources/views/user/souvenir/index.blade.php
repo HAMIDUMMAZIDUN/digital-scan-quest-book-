@@ -18,6 +18,7 @@
             searchResults: [],
             searchLoading: false,
             selectedLogs: [],
+            activeTab: 'scan',
             get allLogIds() {
                 return Array.from(document.querySelectorAll('.log-checkbox')).map(el => el.value);
             },
@@ -122,6 +123,21 @@
                 </div>
             </div>
         @endif
+
+        {{-- TAB MENU --}}
+        <div class="flex gap-2 mb-4">
+            <button @click="activeTab='scan'" :class="activeTab==='scan'?'bg-purple-600 text-white shadow-md':'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700'" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+                Scanner / Ketik
+            </button>
+            <button @click="activeTab='mobile'" :class="activeTab==='mobile'?'bg-blue-600 text-white shadow-md':'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700'" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                Scan via Kamera HP
+            </button>
+        </div>
+
+        {{-- TAB: Scanner / Ketik --}}
+        <div x-show="activeTab==='scan'">
 
         {{-- ===== INPUT SECTION ===== --}}
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
@@ -254,6 +270,32 @@
                 @endif
             </div>
         </form>
+
+        </div>{{-- end tab scan --}}
+
+        {{-- TAB: MOBILE QR SCAN (Souvenir) --}}
+        <div x-show="activeTab==='mobile'" x-cloak>
+            <div class="bg-white dark:bg-gray-800 rounded-2xl border border-purple-200 dark:border-purple-800 shadow-sm overflow-hidden mb-5">
+                <div class="px-4 py-3 flex items-center gap-3 border-b border-purple-100 dark:border-purple-800" style="background:linear-gradient(135deg,#7c3aed,#a855f7)">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <p class="text-white font-bold text-sm">Scan QR Souvenir via Kamera HP</p>
+                </div>
+                <div class="p-4">
+                    <div class="w-full rounded-xl overflow-hidden bg-gray-900" style="min-height:260px;position:relative">
+                        <video id="souv-qr-video" class="w-full rounded-xl" autoplay playsinline muted style="display:block;max-height:320px;object-fit:cover"></video>
+                        <canvas id="souv-qr-canvas" style="display:none"></canvas>
+                        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                            <div class="w-48 h-48 border-4 border-purple-400 rounded-2xl opacity-80" style="box-shadow:0 0 0 2000px rgba(0,0,0,0.4)"></div>
+                        </div>
+                    </div>
+                    <div id="souv-qr-status" class="mt-3 text-center text-sm text-gray-500 dark:text-gray-400 font-medium">Arahkan kamera ke QR Code tamu...</div>
+                    <div class="flex gap-2 mt-3">
+                        <button onclick="startSouvQR()" id="btn-start-souv-qr" class="flex-1 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl text-xs transition active:scale-95">▶ Mulai Scan</button>
+                        <button onclick="stopSouvQR()" id="btn-stop-souv-qr" class="flex-1 py-2.5 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 font-bold rounded-xl text-xs transition active:scale-95" style="display:none">⏹ Stop</button>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         {{-- ===== TABLE SECTION ===== --}}
         <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
@@ -711,6 +753,75 @@
                 }
             });
         });
+    </script>
+
+    {{-- jsQR untuk Mobile QR Scan Souvenir --}}
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <script>
+        let souvQRStream = null, souvQRAnimFrame = null, souvQRScanning = false;
+
+        function startSouvQR() {
+            const video = document.getElementById('souv-qr-video');
+            const status = document.getElementById('souv-qr-status');
+            const btnStart = document.getElementById('btn-start-souv-qr');
+            const btnStop = document.getElementById('btn-stop-souv-qr');
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                status.textContent = '⚠️ Browser tidak mendukung akses kamera.'; return;
+            }
+            navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+                .then(stream => {
+                    souvQRStream = stream; souvQRScanning = true;
+                    video.srcObject = stream; video.play();
+                    btnStart.style.display = 'none'; btnStop.style.display = 'block';
+                    status.innerHTML = '<span class="animate-pulse text-purple-600 font-bold">📷 Arahkan kamera ke QR Code...</span>';
+                    requestAnimationFrame(scanSouvQRFrame);
+                })
+                .catch(err => { status.textContent = '⚠️ Gagal akses kamera: ' + err.message; });
+        }
+
+        function scanSouvQRFrame() {
+            if (!souvQRScanning) return;
+            const video = document.getElementById('souv-qr-video');
+            const canvas = document.getElementById('souv-qr-canvas');
+            const status = document.getElementById('souv-qr-status');
+            if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const code = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'dontInvert' });
+                if (code && code.data) {
+                    stopSouvQR();
+                    status.innerHTML = '<span class="text-emerald-600 font-bold">✓ QR terdeteksi: ' + code.data + '</span>';
+                    fetch(`{{ route('guests.ajax_search') }}?query=${encodeURIComponent(code.data)}`)
+                        .then(r => r.json())
+                        .then(data => {
+                            if (data.length > 0) {
+                                const guest = data[0];
+                                window.dispatchEvent(new CustomEvent('set-selected-guest', {
+                                    detail: { ...guest, souvenir_pax: guest.souvenir_pax || 0 }
+                                }));
+                                status.innerHTML = '<span class="text-emerald-600 font-bold">✓ Tamu ditemukan: ' + guest.name + '</span>';
+                            } else {
+                                status.innerHTML = '<span class="text-red-500 font-bold">✗ Tamu tidak ditemukan: ' + code.data + '</span>';
+                                setTimeout(() => startSouvQR(), 2000);
+                            }
+                        });
+                    return;
+                }
+            }
+            souvQRAnimFrame = requestAnimationFrame(scanSouvQRFrame);
+        }
+
+        function stopSouvQR() {
+            souvQRScanning = false;
+            if (souvQRStream) { souvQRStream.getTracks().forEach(t => t.stop()); souvQRStream = null; }
+            if (souvQRAnimFrame) cancelAnimationFrame(souvQRAnimFrame);
+            const btnStart = document.getElementById('btn-start-souv-qr');
+            const btnStop = document.getElementById('btn-stop-souv-qr');
+            if (btnStart) btnStart.style.display = 'block';
+            if (btnStop) btnStop.style.display = 'none';
+        }
     </script>
 
 </x-app-layout>

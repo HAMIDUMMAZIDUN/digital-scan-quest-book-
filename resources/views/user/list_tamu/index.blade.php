@@ -1,9 +1,9 @@
-<x-app-layout title="List Tamu">
+﻿<x-app-layout title="List Tamu">
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 dark:text-white leading-tight">{{ __('List Tamu') }}</h2>
     </x-slot>
 
-    <div class="min-h-screen font-sans" x-data="{ qrModalOpen: false, qrGuestName: '', qrImageSrc: '' }">
+    <div class="min-h-screen font-sans" x-data="{ qrModalOpen: false, qrGuestName: '', qrImageSrc: '', waModalOpen: false, waGuestName: '', waBaseUrl: '', waSelectedTemplate: 'muslim' }">
 
         {{-- HERO --}}
         <div class="relative overflow-hidden rounded-2xl mb-6" style="background:linear-gradient(135deg,#1d4ed8,#3b82f6)">
@@ -18,8 +18,8 @@
                     </div>
                     <h1 class="text-2xl font-black text-white">DIGITAL GUESTBOOK</h1>
                     <p class="text-blue-200 text-sm font-medium mt-0.5 uppercase">{{ Auth::user()->name }}
-                        @if(Auth::user()->event_date) · {{ Auth::user()->event_date }}@endif
-                        @if(Auth::user()->event_location) · {{ Auth::user()->event_location }}@endif
+                        @if(Auth::user()->event_date) Â· {{ Auth::user()->event_date }}@endif
+                        @if(Auth::user()->event_location) Â· {{ Auth::user()->event_location }}@endif
                     </p>
                 </div>
                 <div class="hidden sm:flex w-16 h-16 rounded-2xl bg-white/15 border border-white/20 items-center justify-center">
@@ -165,9 +165,8 @@
                             <th class="w-10 py-3 px-3 text-center"><input type="checkbox" id="select-all" class="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-blue-600 cursor-pointer"></th>
                             <th class="py-3 px-3 text-center text-xs font-bold text-gray-400 uppercase">No</th>
                             <th class="py-3 px-4 text-left text-xs font-bold text-gray-400 uppercase">Nama Tamu</th>
-                            <th class="py-3 px-3 text-center text-xs font-bold text-blue-500 uppercase">Online</th>
-                            <th class="py-3 px-3 text-center text-xs font-bold text-emerald-500 uppercase">Fisik</th>
-                            <th class="py-3 px-3 text-center text-xs font-bold text-gray-400 uppercase">Total</th>
+                            <th class="py-3 px-3 text-center text-xs font-bold text-emerald-600 uppercase">PAX<br><span class="font-normal normal-case text-[10px] text-gray-400">(Jumlah Orang)</span></th>
+                            <th class="py-3 px-3 text-center text-xs font-bold text-purple-500 uppercase">Souvenir<br><span class="font-normal normal-case text-[10px] text-gray-400">(Jumlah)</span></th>
                             <th class="py-3 px-4 text-left text-xs font-bold text-amber-500 uppercase whitespace-nowrap">Ditambahkan</th>
                             <th class="py-3 px-3 text-center text-xs font-bold text-gray-400 uppercase">Aksi</th>
                         </tr>
@@ -177,10 +176,16 @@
                         <tr class="hover:bg-blue-50 dark:hover:bg-blue-900/10 transition-colors">
                             <td class="py-3 px-3 text-center"><input type="checkbox" value="{{ $guest->id }}" class="checkbox-item w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-blue-600 cursor-pointer"></td>
                             <td class="py-3 px-3 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-400 text-xs font-bold">{{ $index + 1 }}</span></td>
-                            <td class="py-3 px-4"><p class="text-sm font-bold text-gray-900 dark:text-white uppercase">@if(request('search')){!! preg_replace('/('.preg_quote(request('search'),'/').')/i','<mark class="bg-yellow-200 rounded px-0.5">$1</mark>',$guest->name) !!}@else{{ $guest->name }}@endif</p></td>
-                            <td class="py-3 px-3 text-center">@if(($guest->pax_online??0)>0)<span class="bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-400 text-sm font-black px-2.5 py-1 rounded-full">{{ $guest->pax_online }}</span>@else<span class="text-gray-300 dark:text-gray-600">—</span>@endif</td>
-                            <td class="py-3 px-3 text-center">@if(($guest->pax_physical??0)>0)<span class="bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-400 text-sm font-black px-2.5 py-1 rounded-full">{{ $guest->pax_physical }}</span>@else<span class="text-gray-300 dark:text-gray-600">—</span>@endif</td>
-                            <td class="py-3 px-3 text-center"><span class="text-xl font-black text-gray-900 dark:text-white">{{ $guest->pax }}</span></td>
+                             <td class="py-3 px-4"><p class="text-sm font-bold text-gray-900 dark:text-white uppercase">@if(request('search')){!! preg_replace('/('.preg_quote(request('search'),'/').')/i','<mark class="bg-yellow-200 rounded px-0.5">$1</mark>',$guest->name) !!}@else{{ $guest->name }}@endif</p></td>
+                            <td class="py-3 px-3 text-center">
+                                <span class="inline-flex flex-col items-center">
+                                    <span class="text-xl font-black text-emerald-700 dark:text-emerald-400">{{ $guest->pax }}</span>
+                                    <span class="text-[10px] text-gray-400">({{ ($guest->pax_online??0) }} online + {{ ($guest->pax_physical??0) }} fisik)</span>
+                                </span>
+                            </td>
+                            <td class="py-3 px-3 text-center">
+                                <span class="text-xl font-black text-purple-600 dark:text-purple-400">{{ $guest->souvenir_pax ?? 0 }}</span>
+                            </td>
                             <td class="py-3 px-4">
                                 <p class="text-xs font-mono font-bold text-gray-800 dark:text-gray-200">
                                     {{ \Carbon\Carbon::parse($guest->created_at)->timezone('Asia/Jakarta')->format('d M Y') }}
@@ -195,7 +200,7 @@
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                                     </button>
                                     @if(Auth::user()->invitation_link)
-                                        <button onclick="copyInvitation('{{ Auth::user()->invitation_link }}', '{{ $guest->name }}')" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 hover:bg-emerald-100 border border-emerald-200 dark:border-emerald-800 transition hover:scale-105 active:scale-95" title="Copy Link Undangan">
+                                        <button onclick="openWhatsAppModal('{{ Auth::user()->invitation_link }}', '{{ $guest->name }}')" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 hover:bg-emerald-100 border border-emerald-200 dark:border-emerald-800 transition hover:scale-105 active:scale-95" title="Kirim via WhatsApp">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m-5 4h5m-5 4h5m1 8l-4-4m0 0l4-4m-4 4h12"/></svg>
                                         </button>
                                     @endif
@@ -213,7 +218,7 @@
                                         </div>
                                         <div class="mb-4"><x-input-label for="name_{{ $guest->id }}" value="Nama Tamu"/><x-text-input id="name_{{ $guest->id }}" name="name" type="text" class="mt-1 block w-full uppercase text-black" value="{{ $guest->name }}" required/></div>
                                         <div class="bg-amber-50 dark:bg-amber-900/20 p-4 rounded-xl border border-amber-200 dark:border-amber-800 mb-5">
-                                            <p class="text-xs text-amber-700 dark:text-amber-400 mb-3 font-bold text-center uppercase">⚠ Isi ulang untuk hitung total baru</p>
+                                            <p class="text-xs text-amber-700 dark:text-amber-400 mb-3 font-bold text-center uppercase">âš  Isi ulang untuk hitung total baru</p>
                                             <div class="grid grid-cols-2 gap-3">
                                                 <div><x-input-label value="Jatah Online" class="!text-gray-700 dark:!text-gray-300 text-xs"/><x-text-input name="pax_online" type="number" min="0" value="0" class="mt-1 block w-full text-center text-black" required/></div>
                                                 <div><x-input-label value="Jatah Fisik" class="!text-gray-700 dark:!text-gray-300 text-xs"/><x-text-input name="pax_physical" type="number" min="0" value="0" class="mt-1 block w-full text-center text-black" required/></div>
@@ -253,7 +258,50 @@
         </div>
     </div>
 
-    <form id="bulk-action-form" method="POST" action="" class="hidden">
+    {{-- MODAL PILIH TEMPLATE WHATSAPP --}}
+    <div id="wa-modal-div" class="fixed inset-0 z-[70] overflow-y-auto" style="display:none;">
+        <div class="flex items-end sm:items-center justify-center min-h-screen px-4 pb-4 sm:p-6">
+            <div class="fixed inset-0 bg-black/60 backdrop-blur-sm" onclick="closeWaModal()"></div>
+            <div class="relative bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-lg z-10 overflow-hidden" onclick="event.stopPropagation()">
+                <div class="px-5 py-4 flex items-center justify-between border-b border-gray-100 dark:border-gray-700" style="background:linear-gradient(135deg,#16a34a,#22c55e)">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 bg-white/20 rounded-xl flex items-center justify-center">
+                            <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+                        </div>
+                        <div>
+                            <p class="text-white font-bold text-sm">Kirim via WhatsApp</p>
+                            <p class="text-green-200 text-xs" id="wa-modal-guest-label">Memuat...</p>
+                        </div>
+                    </div>
+                    <button onclick="closeWaModal()" class="text-white/70 hover:text-white transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <div class="p-5">
+                    <p class="text-xs font-bold text-gray-500 uppercase mb-3">Pilih Kata Pengantar:</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+                        <button id="wa-btn-formal" onclick="setWaTemplate('formal')" class="py-2 px-3 rounded-xl text-xs font-bold border border-gray-200 dark:border-gray-600 transition bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300">📄 Formal</button>
+                        <button id="wa-btn-muslim" onclick="setWaTemplate('muslim')" class="py-2 px-3 rounded-xl text-xs font-bold border border-emerald-300 transition ring-2 ring-emerald-500 bg-emerald-50 text-emerald-700">🕌 Muslim</button>
+                        <button id="wa-btn-nasrani" onclick="setWaTemplate('nasrani')" class="py-2 px-3 rounded-xl text-xs font-bold border border-gray-200 dark:border-gray-600 transition bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300">✝️ Nasrani</button>
+                        <button id="wa-btn-hindu" onclick="setWaTemplate('hindu')" class="py-2 px-3 rounded-xl text-xs font-bold border border-gray-200 dark:border-gray-600 transition bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300">🕉️ Hindu</button>
+                    </div>
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-xl p-4 mb-4 text-sm text-gray-700 dark:text-gray-300 max-h-48 overflow-y-auto whitespace-pre-wrap leading-relaxed border border-gray-200 dark:border-gray-600" id="wa-preview-box">Memuat preview...</div>
+                    <div class="flex gap-2">
+                        <button onclick="copyWaText()" class="flex-1 flex items-center justify-center gap-2 py-3 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-bold rounded-xl text-sm transition active:scale-95">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                            Copy Teks
+                        </button>
+                        <button onclick="sendWhatsApp()" class="flex-1 flex items-center justify-center gap-2 py-3 text-white font-bold rounded-xl text-sm transition active:scale-95" style="background:linear-gradient(135deg,#16a34a,#22c55e)">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+                            Buka WhatsApp
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form id="bulk-action-form"    <form id="bulk-action-form" method="POST" action="" class="hidden">
         @csrf
         <input type="hidden" name="_method" id="bulk-method" value="DELETE">
         <input type="hidden" name="ids" id="bulk-action-ids">
@@ -386,29 +434,85 @@
             document.getElementById('delete-all-form').submit();
         }
 
-        function copyInvitation(baseUrl, guestName) {
+        function buildInvitationUrl(baseUrl, guestName) {
             try {
-                // Strip trailing slash then parse
                 const url = new URL(baseUrl.trim().replace(/\/$/, ''));
-                // Always set/replace the 'to' param so it never duplicates
                 url.searchParams.set('to', guestName);
-                const finalUrl = url.toString();
-                navigator.clipboard.writeText(finalUrl).then(() => {
-                    alert('Link undangan berhasil disalin!\n\n' + finalUrl);
-                }).catch(() => {
-                    prompt('Salin link berikut secara manual:', finalUrl);
-                });
+                return url.toString();
             } catch (e) {
-                // Fallback: simple string replacement
-                const sep = baseUrl.includes('?') ? '&' : '?';
                 const cleaned = baseUrl.split('?')[0];
-                const finalUrl = cleaned + '?to=' + encodeURIComponent(guestName);
-                navigator.clipboard.writeText(finalUrl).then(() => {
-                    alert('Link undangan berhasil disalin!\n\n' + finalUrl);
-                }).catch(() => {
-                    prompt('Salin link berikut secara manual:', finalUrl);
-                });
+                return cleaned + '?to=' + encodeURIComponent(guestName);
             }
+        }
+
+        const waTemplates = {
+            formal: (nama, link) => `Tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i *${nama}* untuk menghadiri acara kami.\n\n*Berikut link undangan kami*, untuk info lengkap dari acara bisa kunjungi :\n\n${link}\n\nMerupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan untuk hadir dan memberikan doa restu.\n\n*Mohon maaf perihal undangan hanya di bagikan melalui pesan ini.*\n\nDan agar selalu menjaga kesehatan bersama serta datang pada waktu yang telah ditentukan.*\n\nTerima kasih banyak atas perhatiannya.`,
+            muslim: (nama, link) => `_Assalamualaikum Warahmatullahi Wabarakatuh_\n\nTanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i *${nama}* untuk menghadiri acara kami.\n\n*Berikut link undangan kami*, untuk info lengkap dari acara bisa kunjungi :\n\n${link}\n\nMerupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan untuk hadir dan memberikan doa restu.\n\n*Mohon maaf perihal undangan hanya di bagikan melalui pesan ini.*\n\nDan agar selalu menjaga kesehatan bersama serta datang pada waktu yang telah ditentukan.*\n\nTerima kasih banyak atas perhatiannya.\n\n_Wassalamualaikum Warahmatullahi Wabarakatuh_`,
+            nasrani: (nama, link) => `Kepada Yth.\n*${nama}*\n\nSalam Sejahtera Bagi Kita Semua. Tuhan membuat segala sesuatu indah pada waktunya dan mempersatukan kami dalam suatu ikatan pernikahan kudus, semoga Tuhan memberkati dalam mengiringi pernikahan kami.\n\nTanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i: untuk menghadiri acara kami.\n\nBerikut link undangan kami:\n\n${link}\n\nMerupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan untuk hadir dan memberikan doa restu.\n\n*Mohon maaf perihal undangan hanya di bagikan melalui pesan ini.*\n\nDan agar selalu menjaga kesehatan bersama serta datang pada waktu yang telah ditentukan.* Semoga kita semua diberikan kesehatan dan tetap dibawah lindungan-Nya.\n\nTerima kasih.`,
+            hindu: (nama, link) => `Kepada Yth.\n*${nama}*\n\nOm Swastiastu\n\nTanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i, teman sekaligus sahabat, untuk menghadiri acara pernikahan kami :\n\nBerikut link undangan kami untuk info lengkap dari acara bisa kunjungi :\n\n${link}\n\nMerupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan untuk hadir dan memberikan doa restu.\n\nMohon maaf perihal undangan hanya di bagikan melalui pesan ini. Dan agar selalu menjaga kesehatan bersama serta datang pada waktu yang telah ditentukan. Terima kasih banyak atas perhatiannya.\n\nOm Shanti, Shanti, Shanti, Om.`
+        };
+
+        // WA Modal state (pure JS, no Alpine dependency)
+        window._waState = { guestName: '', baseUrl: '', template: 'muslim' };
+
+        function openWhatsAppModal(baseUrl, guestName) {
+            window._waState.guestName = guestName;
+            window._waState.baseUrl = baseUrl;
+            window._waState.template = 'muslim';
+            var modal = document.getElementById('wa-modal-div');
+            if (modal) modal.style.display = '';
+            var lbl = document.getElementById('wa-modal-guest-label');
+            if (lbl) lbl.textContent = 'Untuk: ' + guestName;
+            setWaTemplate('muslim');
+        }
+
+        function closeWaModal() {
+            var modal = document.getElementById('wa-modal-div');
+            if (modal) modal.style.display = 'none';
+        }
+
+        function setWaTemplate(tpl) {
+            window._waState.template = tpl;
+            // Reset semua tombol ke default
+            ['formal','muslim','nasrani','hindu'].forEach(function(t) {
+                var btn = document.getElementById('wa-btn-' + t);
+                if (!btn) return;
+                btn.className = 'py-2 px-3 rounded-xl text-xs font-bold border border-gray-200 transition bg-gray-50 text-gray-600';
+            });
+            // Highlight tombol aktif
+            var activeColors = { formal: 'ring-2 ring-blue-500 bg-blue-50 text-blue-700', muslim: 'ring-2 ring-emerald-500 bg-emerald-50 text-emerald-700', nasrani: 'ring-2 ring-sky-500 bg-sky-50 text-sky-700', hindu: 'ring-2 ring-orange-500 bg-orange-50 text-orange-700' };
+            var btn = document.getElementById('wa-btn-' + tpl);
+            if (btn) btn.className = 'py-2 px-3 rounded-xl text-xs font-bold border transition ' + activeColors[tpl];
+            updateWaPreview();
+        }
+
+        function updateWaPreview() {
+            const box = document.getElementById('wa-preview-box');
+            if (!box) return;
+            const { guestName, baseUrl, template } = window._waState;
+            const link = buildInvitationUrl(baseUrl, guestName);
+            const fn = waTemplates[template];
+            box.innerText = fn ? fn(guestName, link) : '';
+        }
+
+        function copyWaText() {
+            const { guestName, baseUrl, template } = window._waState;
+            const link = buildInvitationUrl(baseUrl, guestName);
+            const text = waTemplates[template](guestName, link);
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Teks undangan berhasil disalin!');
+            }).catch(() => {
+                prompt('Salin teks ini:', text);
+            });
+        }
+
+        function sendWhatsApp() {
+            const { guestName, baseUrl, template } = window._waState;
+            const link = buildInvitationUrl(baseUrl, guestName);
+            const text = waTemplates[template](guestName, link);
+            window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
         }
     </script>
 </x-app-layout>
+
+
