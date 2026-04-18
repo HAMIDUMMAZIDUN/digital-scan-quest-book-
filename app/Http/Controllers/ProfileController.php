@@ -29,6 +29,16 @@ class ProfileController extends Controller
         try {
             $request->user()->fill($request->validated());
 
+            if ($request->hasFile('layar_sapa_photo')) {
+                $file = $request->file('layar_sapa_photo');
+                $filename = time() . '_sapa.' . $file->getClientOriginalExtension();
+                if (!file_exists(public_path('uploads/users'))) {
+                    mkdir(public_path('uploads/users'), 0777, true);
+                }
+                $file->move(public_path('uploads/users'), $filename);
+                $request->user()->layar_sapa_photo = $filename;
+            }
+
             if ($request->user()->isDirty('email')) {
                 $request->user()->email_verified_at = null;
             }

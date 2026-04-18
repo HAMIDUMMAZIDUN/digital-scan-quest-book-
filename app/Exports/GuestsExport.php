@@ -34,6 +34,7 @@ class GuestsExport implements FromCollection, WithHeadings, WithMapping
             $guest->pax,
             $onlineValue,   // Hasil: 1, 2, 3... atau kosong
             $physicalValue, // Hasil: 1, 2, 3... atau kosong
+            $guest->is_vip ? 1 : 0 // Hasil: 1 (Ya), 0 (Tidak)
         ];
     }
 
@@ -43,7 +44,8 @@ class GuestsExport implements FromCollection, WithHeadings, WithMapping
             'Nama Tamu', 
             'Jumlah Pax', 
             'Undangan Online (No. Urut)', 
-            'Undangan Fisik (No. Urut)'
+            'Undangan Fisik (No. Urut)',
+            'Status VIP (1=Ya)'
         ];
     }
 }

@@ -63,7 +63,7 @@ class GuestController extends Controller
             $guests = Guest::where('user_id', Auth::id())
                             ->where('name', 'like', '%' . $query . '%')
                             ->limit(100)
-                            ->get(['id', 'name', 'pax', 'actual_pax', 'souvenir_pax', 'souvenir_quota', 'check_in_at']);
+                            ->get(['id', 'name', 'pax', 'actual_pax', 'souvenir_pax', 'souvenir_quota', 'check_in_at', 'is_vip']);
 
             return response()->json($guests);
         } catch (\Exception $e) {
@@ -232,7 +232,11 @@ class GuestController extends Controller
                 $triggerGuest = Guest::find(session('open_checkin_modal_id'));
             }
 
-            return view('user.server_1.index', compact('logs', 'triggerGuest', 'availableYears'));
+            $total_guests = Guest::where('user_id', Auth::id())->count();
+            $total_pax = Guest::where('user_id', Auth::id())->sum('pax');
+            $total_actual_pax = Guest::where('user_id', Auth::id())->sum('actual_pax');
+
+            return view('user.server_1.index', compact('logs', 'triggerGuest', 'availableYears', 'total_guests', 'total_pax', 'total_actual_pax'));
         } catch (\Exception $e) {
             return back()->with('error', 'Gagal memuat halaman server 1: ' . $e->getMessage());
         }
@@ -277,7 +281,8 @@ class GuestController extends Controller
                 'created_at' => Carbon::now()
             ]);
 
-            $message = "BERHASIL: {$guest->name} check-in {$paxMasuk} orang.";
+            $vipTag = $guest->is_vip ? '[VIP] ' : '';
+            $message = "BERHASIL: {$vipTag}{$guest->name} check-in {$paxMasuk} orang.";
             if ($newTotal > $guest->pax) {
                 $message .= " (Status: Melebihi Kuota)";
             }
@@ -313,7 +318,8 @@ class GuestController extends Controller
                     'created_at' => Carbon::now()
                 ]);
 
-                $message = "BERHASIL: {$guest->name} mengambil {$paxAmbil} souvenir.";
+                $vipTag = $guest->is_vip ? '[VIP] ' : '';
+                $message = "BERHASIL: {$vipTag}{$guest->name} mengambil {$paxAmbil} souvenir.";
                 if ($guest->souvenir_pax > $guest->souvenir_quota) {
                     $message .= " (Peringatan: Melebihi Jatah)";
                 }
@@ -390,6 +396,7 @@ class GuestController extends Controller
                 'souvenir_quota'      => $request->input('souvenir_quota') ?? $totalPax,
                 'is_online_invited'   => $request->pax_online > 0,
                 'is_physical_invited' => $request->pax_physical > 0,
+                'is_vip'              => $request->has('is_vip') ? 1 : 0,
             ]);
 
             if ($request->input('source') === 'souvenir' || $request->input('from_souvenir') == 1) {
@@ -402,7 +409,9 @@ class GuestController extends Controller
             if ($request->input('source') === 'server1') {
                 $guest->update(['actual_pax' => $totalPax, 'check_in_at' => Carbon::now(), 'server_number' => 1]);
                 GuestLog::create(['guest_id' => $guest->id, 'pax' => $totalPax, 'activity' => 'attendance']);
-                return redirect()->route('server1')->with('success', "Tamu '{$guest->name}' ditambahkan & Check-in.");
+                
+                $vipTag = $guest->is_vip ? '[VIP] ' : '';
+                return redirect()->route('server1')->with('success', "BERHASIL: {$vipTag}{$guest->name} check-in {$totalPax} orang.");
             }
 
             return redirect()->route('guests.index')->with('success', "Tamu '{$guest->name}' berhasil didaftarkan.");
@@ -597,6 +606,12 @@ class GuestController extends Controller
                 $data['souvenir_quota'] = (int) $request->souvenir_quota;
             }
 
+            if ($request->has('is_vip')) {
+                $data['is_vip'] = $request->boolean('is_vip');
+            } else {
+                $data['is_vip'] = 0;
+            }
+
             $guest->update($data);
             return back()->with('success', "Data tamu '{$guest->name}' berhasil diperbarui.");
         } catch (\Exception $e) {
@@ -643,5 +658,10 @@ class GuestController extends Controller
         } catch (\Exception $e) {
             return back()->with('error', 'Gagal mengimpor data tamu: ' . $e->getMessage());
         }
+    }
+
+    public function layarSapa()
+    {
+        return view('user.layar_sapa.index');
     }
 }

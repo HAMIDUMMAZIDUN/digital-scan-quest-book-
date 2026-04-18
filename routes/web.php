@@ -54,6 +54,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::resource('guests', GuestController::class);
     Route::post('/guests/bulk-qr', [GuestController::class, 'bulkQr'])->name('guests.bulk_qr');   
+    Route::get('/layar-sapa', [GuestController::class, 'layarSapa'])->name('layar-sapa');
     Route::get('/server-1', [GuestController::class, 'server1'])->name('server1');
     Route::post('/server-1/checkin', [GuestController::class, 'processCheckinServer1'])->name('server1.checkin');
 

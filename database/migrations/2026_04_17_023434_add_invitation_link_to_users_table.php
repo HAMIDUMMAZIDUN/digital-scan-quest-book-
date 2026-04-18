@@ -12,7 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->string('invitation_link')->nullable()->after('role');
+            if (!Schema::hasColumn('users', 'invitation_link')) {
+                $table->string('invitation_link')->nullable()->after('role');
+            }
         });
     }
 

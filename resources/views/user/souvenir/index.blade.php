@@ -202,7 +202,12 @@
                         <div class="p-3 hover:bg-gray-50 dark:hover:bg-gray-700 flex justify-between items-center cursor-pointer transition-colors"
                              @click="filterQuery = guest.name; searchResults = []">
                             <div>
-                                <p class="font-bold text-gray-900 dark:text-white text-sm uppercase" x-text="guest.name"></p>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <p class="font-bold text-gray-900 dark:text-white text-sm uppercase" x-text="guest.name"></p>
+                                    <template x-if="guest.is_vip">
+                                        <span class="bg-[#5D4037] text-[#FFCDD2] text-[9px] uppercase font-bold px-2 py-0.5 rounded-full whitespace-nowrap shadow-sm border border-[#4E342E]">VIP</span>
+                                    </template>
+                                </div>
                                 <p class="text-xs text-gray-500 dark:text-gray-400">Jatah: <span class="font-semibold" x-text="guest.souvenir_quota"></span></p>
                             </div>
                             <span class="text-[11px] font-bold px-2.5 py-1 rounded-full"
@@ -391,9 +396,14 @@
                                 </td>
 
                                 <td class="py-3 px-4">
-                                    <p class="text-sm font-bold text-gray-900 dark:text-white uppercase leading-tight">
-                                        {{ $log->guest->name }}
-                                    </p>
+                                    <div class="flex gap-1.5 items-center">
+                                        <p class="text-sm font-bold text-gray-900 dark:text-white uppercase leading-tight">
+                                            {{ $log->guest->name }}
+                                        </p>
+                                        @if($log->guest->is_vip)
+                                            <span class="bg-[#5D4037] text-[#FFCDD2] text-[9px] uppercase font-bold px-2 py-0.5 rounded-full whitespace-nowrap shadow-sm border border-[#4E342E]">VIP</span>
+                                        @endif
+                                    </div>
                                 </td>
 
                                 <td class="py-3 px-4 text-center">
@@ -706,11 +716,12 @@
                                 data.forEach(guest => {
                                     const sisa   = guest.souvenir_quota - (guest.souvenir_pax || 0);
                                     const isFull = sisa <= 0;
+                                    const vipBadge = guest.is_vip ? `<span class="bg-[#5D4037] text-[#FFCDD2] text-[9px] uppercase font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap shadow-sm border border-[#4E342E] ml-1.5 align-middle">VIP</span>` : '';
                                     const item   = document.createElement('div');
                                     item.className = `flex items-center justify-between p-3 cursor-pointer hover:bg-purple-50 transition-colors ${isFull ? 'bg-red-50' : 'bg-white'}`;
                                     item.innerHTML = `
                                         <div>
-                                            <p class="font-bold text-sm text-gray-900 uppercase">${guest.name}</p>
+                                            <p class="font-bold text-sm text-gray-900 uppercase">${guest.name}${vipBadge}</p>
                                             <p class="text-xs font-semibold mt-0.5 ${isFull ? 'text-red-500' : 'text-purple-600'}">${isFull ? '✗ Jatah Habis' : '✓ Sisa: ' + sisa + ' pcs'}</p>
                                         </div>
                                         <span class="text-xs font-bold px-2.5 py-1 rounded-full border ${isFull ? 'border-red-200 bg-red-50 text-red-600' : 'border-purple-200 bg-purple-50 text-purple-700'}">Jatah: ${guest.souvenir_quota}</span>

@@ -13,7 +13,7 @@
         @csrf
     </form>
 
-    <form method="post" action="{{ route('profile.update') }}" class="mt-6 space-y-6">
+    <form method="post" action="{{ route('profile.update') }}" class="mt-6 space-y-6" enctype="multipart/form-data">
         @csrf
         @method('patch')
 
@@ -61,6 +61,13 @@
             <x-input-label for="event_location" :value="__('Lokasi Acara')" />
             <x-text-input id="event_location" name="event_location" type="text" class="mt-1 block w-full" :value="old('event_location', $user->event_location)" placeholder="Contoh: CASA EUNOIA" />
             <x-input-error class="mt-2" :messages="$errors->get('event_location')" />
+        </div>
+
+        <!-- TAMBAHAN: Input Layar Sapa Photo -->
+        <div>
+            <x-input-label for="layar_sapa_photo" :value="__('Foto Layar Sapa (Opsional)')" />
+            <input id="layar_sapa_photo" name="layar_sapa_photo" type="file" class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 dark:file:bg-indigo-900/50 file:text-indigo-700 dark:file:text-indigo-300 hover:file:bg-indigo-100 dark:hover:file:bg-indigo-900/70" accept="image/*" />
+            <x-input-error class="mt-2" :messages="$errors->get('layar_sapa_photo')" />
         </div>
 
         <div class="flex items-center gap-4">

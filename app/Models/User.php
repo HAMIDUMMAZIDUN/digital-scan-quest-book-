@@ -25,6 +25,7 @@ class User extends Authenticatable
         'event_location',
         'role',
         'invitation_link',
+        'layar_sapa_photo',
     ];
 
     /**

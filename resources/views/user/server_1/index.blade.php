@@ -119,6 +119,19 @@
         <div class="mb-5 flex items-start gap-3 bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 px-4 py-3.5 rounded-xl" x-data x-init="setTimeout(()=>$el.remove(),7000)">
             <div class="flex-shrink-0 w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-800 flex items-center justify-center"><svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></div>
             <div class="flex-1"><p class="font-bold text-sm">SUKSES!</p><p class="text-sm opacity-90 mt-0.5">{{ session('success') }}</p></div>
+            @if(strpos(session('success'), 'check-in') !== false)
+                @php
+                    $scannedName = '';
+                    if (preg_match('/BERHASIL:\s+(.*?)\s+check-in/', session('success'), $matches)) {
+                        $scannedName = $matches[1];
+                    }
+                @endphp
+                @if($scannedName)
+                    <script>
+                        localStorage.setItem('scannedGuestName', '{!! addslashes($scannedName) !!}___' + Date.now());
+                    </script>
+                @endif
+            @endif
         </div>
         @endif
         @if(session('warning'))
@@ -178,7 +191,15 @@
                      class="absolute w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-2xl mt-1.5 max-h-64 overflow-y-auto z-50 divide-y divide-gray-100 dark:divide-gray-700">
                     <template x-for="guest in searchResults" :key="guest.id">
                         <div class="p-3 hover:bg-gray-50 dark:hover:bg-gray-700 flex justify-between items-center transition-colors cursor-pointer" @click="filterQuery=guest.name;searchResults=[]">
-                            <div><p class="font-bold text-gray-900 dark:text-white text-sm uppercase" x-text="guest.name"></p><p class="text-xs text-gray-500 dark:text-gray-400">Total Pax: <span class="font-semibold" x-text="guest.pax"></span></p></div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <p class="font-bold text-gray-900 dark:text-white text-sm uppercase" x-text="guest.name"></p>
+                                    <template x-if="guest.is_vip">
+                                        <span class="bg-[#5D4037] text-[#FFCDD2] text-[9px] uppercase font-bold px-2 py-0.5 rounded-full whitespace-nowrap shadow-sm border border-[#4E342E]">VIP</span>
+                                    </template>
+                                </div>
+                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Total Pax: <span class="font-semibold" x-text="guest.pax"></span></p>
+                            </div>
                             <span class="text-[11px] font-bold px-2.5 py-1 rounded-full" :class="guest.actual_pax>0?'bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300':'bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300'" x-text="guest.actual_pax>0?'✓ SUDAH MASUK':'✕ BELUM'"></span>
                         </div>
                     </template>
@@ -261,25 +282,37 @@
 
         {{-- TABLE --}}
         <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
-            <div class="px-5 py-4 flex items-center justify-between border-b border-gray-100 dark:border-gray-700" style="background:linear-gradient(135deg,#065f46,#059669)">
-                <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center"><svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg></div>
-                    <div>
-                        <h2 class="text-white font-bold text-sm uppercase tracking-wide">Riwayat Masuk Terkini</h2>
-                        @if(request()->hasAny(['filter_date','filter_month','filter_year']))
-                        <p class="text-emerald-200 text-xs mt-0.5">
-                            Filter:
-                            @if(request('filter_date')) Tgl {{ \Carbon\Carbon::parse(request('filter_date'))->format('d/m/Y') }}@endif
-                            @if(request('filter_month')) Bln {{ ['01'=>'Jan','02'=>'Feb','03'=>'Mar','04'=>'Apr','05'=>'Mei','06'=>'Jun','07'=>'Jul','08'=>'Agu','09'=>'Sep','10'=>'Okt','11'=>'Nov','12'=>'Des'][request('filter_month')] ?? '' }}@endif
-                            @if(request('filter_year')) Thn {{ request('filter_year') }}@endif
-                        </p>
-                        @endif
+            <div class="px-5 py-4 border-b border-gray-100 dark:border-gray-700" style="background:linear-gradient(135deg,#065f46,#059669)">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center"><svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg></div>
+                        <div>
+                            <h2 class="text-white font-bold text-sm uppercase tracking-wide">Riwayat Masuk Terkini</h2>
+                            @if(request()->hasAny(['filter_date','filter_month','filter_year']))
+                            <p class="text-emerald-200 text-xs mt-0.5">
+                                Filter:
+                                @if(request('filter_date')) Tgl {{ \Carbon\Carbon::parse(request('filter_date'))->format('d/m/Y') }}@endif
+                                @if(request('filter_month')) Bln {{ ['01'=>'Jan','02'=>'Feb','03'=>'Mar','04'=>'Apr','05'=>'Mei','06'=>'Jun','07'=>'Jul','08'=>'Agu','09'=>'Sep','10'=>'Okt','11'=>'Nov','12'=>'Des'][request('filter_month')] ?? '' }}@endif
+                                @if(request('filter_year')) Thn {{ request('filter_year') }}@endif
+                            </p>
+                            @endif
+                        </div>
+                    </div>
+                    <a href="{{ route('server1') }}" class="text-xs text-emerald-200 hover:text-white font-semibold flex items-center gap-1 transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        Refresh
+                    </a>
+                </div>
+                <div class="flex gap-4">
+                    <div class="bg-white/10 rounded-lg px-3 py-1.5 flex flex-col justify-center items-center backdrop-blur-sm border border-white/20">
+                        <span class="text-[10px] text-emerald-100 uppercase font-bold tracking-wider mb-0.5">Total Undangan</span>
+                        <span class="text-white font-black text-xs leading-none">{{ $total_guests }} Undangan ({{ $total_pax }} Pax)</span>
+                    </div>
+                    <div class="bg-white/10 rounded-lg px-3 py-1.5 flex flex-col justify-center items-center backdrop-blur-sm border border-white/20">
+                        <span class="text-[10px] text-emerald-100 uppercase font-bold tracking-wider mb-0.5">Total Tamu Hadir</span>
+                        <span class="text-white font-black text-xs leading-none">{{ $total_actual_pax }} Pax</span>
                     </div>
                 </div>
-                <a href="{{ route('server1') }}" class="text-xs text-emerald-200 hover:text-white font-semibold flex items-center gap-1 transition">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                    Refresh
-                </a>
             </div>
             <div class="overflow-x-auto">
                 <table class="min-w-full">
@@ -314,7 +347,14 @@
                                     <div class="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center mx-auto text-gray-400 text-xs font-black">{{ substr($log->guest->name,0,1) }}</div>
                                 @endif
                             </td>
-                            <td class="py-3 px-4"><p class="text-sm font-bold text-gray-900 dark:text-white uppercase">{{ $log->guest->name }}</p></td>
+                            <td class="py-3 px-4">
+                                <div class="flex gap-1.5 items-center">
+                                    <p class="text-sm font-bold text-gray-900 dark:text-white uppercase">{{ $log->guest->name }}</p>
+                                    @if($log->guest->is_vip)
+                                        <span class="bg-[#5D4037] text-[#FFCDD2] text-[9px] uppercase font-bold px-2 py-0.5 rounded-full whitespace-nowrap shadow-sm border border-[#4E342E]">VIP</span>
+                                    @endif
+                                </div>
+                            </td>
                             <td class="py-3 px-3 text-center"><span class="inline-flex items-center gap-1 bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-400 text-sm font-black px-3 py-1 rounded-full">+{{ $log->pax }} Org</span></td>
                             <td class="py-3 px-3 text-center">
                                 <div class="flex flex-col items-center">
@@ -574,9 +614,10 @@
                         resultsDiv.classList.remove('hidden');
                         data.forEach(guest => {
                             const sisa = guest.pax - (guest.actual_pax || 0), isFull = sisa <= 0;
+                            const vipBadge = guest.is_vip ? `<span class="bg-[#5D4037] text-[#FFCDD2] text-[9px] uppercase font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap shadow-sm border border-[#4E342E] ml-1.5 align-middle">VIP</span>` : '';
                             const item = document.createElement('div');
                             item.className = `flex items-center justify-between p-3 cursor-pointer hover:bg-emerald-50 transition-colors ${isFull ? 'bg-red-50' : 'bg-white'}`;
-                            item.innerHTML = `<div><p class="font-bold text-sm text-gray-900 uppercase">${guest.name}</p><p class="text-xs font-semibold mt-0.5 ${isFull ? 'text-red-500' : 'text-emerald-600'}">${isFull ? '✕ Kuota Penuh' : '✓ Sisa: ' + sisa + ' orang'}</p></div><span class="text-xs font-bold px-2.5 py-1 rounded-full ${isFull ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}">Total: ${guest.pax}</span>`;
+                            item.innerHTML = `<div><p class="font-bold text-sm text-gray-900 uppercase">${guest.name}${vipBadge}</p><p class="text-xs font-semibold mt-0.5 ${isFull ? 'text-red-500' : 'text-emerald-600'}">${isFull ? '✕ Kuota Penuh' : '✓ Sisa: ' + sisa + ' orang'}</p></div><span class="text-xs font-bold px-2.5 py-1 rounded-full ${isFull ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}">Total: ${guest.pax}</span>`;
                             item.addEventListener('click', () => {
                                 window.dispatchEvent(new CustomEvent('set-selected-guest', { detail: { id: guest.id, name: guest.name, pax: guest.pax, actual_pax: guest.actual_pax || 0 } }));
                                 resultsDiv.classList.add('hidden'); searchInput.value = '';

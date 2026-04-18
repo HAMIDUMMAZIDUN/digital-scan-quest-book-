@@ -35,6 +35,14 @@ class GuestsImport implements ToModel, WithHeadingRow
         $is_fisik = (int)$fisik_value > 0;
 
 
+        // Cek Kolom VIP 
+        $is_vip = 0;
+        if (isset($row['vip']) && (int)$row['vip'] > 0) {
+            $is_vip = 1;
+        } elseif (isset($row['status_vip']) && (int)$row['status_vip'] > 0) {
+            $is_vip = 1;
+        }
+
         // SIMPAN KE DATABASE
         $totalPax = $pax;
         $souvenir_quota = $row['jatah_souvenir'] ?? $row['souvenir_quota'] ?? $totalPax;
@@ -50,6 +58,7 @@ class GuestsImport implements ToModel, WithHeadingRow
             'souvenir_quota'      => $souvenir_quota,
             'is_online_invited'   => $is_online,
             'is_physical_invited' => $is_fisik,
+            'is_vip'              => $is_vip,
         ]);
     }
 }

@@ -165,10 +165,10 @@
                             <th class="w-10 py-3 px-3 text-center"><input type="checkbox" id="select-all" class="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-blue-600 cursor-pointer"></th>
                             <th class="py-3 px-3 text-center text-xs font-bold text-gray-400 uppercase">No</th>
                             <th class="py-3 px-4 text-left text-xs font-bold text-gray-400 uppercase">Nama Tamu</th>
+                            <th class="py-3 px-3 text-center text-xs font-bold text-gray-400 uppercase">Aksi</th>
                             <th class="py-3 px-3 text-center text-xs font-bold text-emerald-600 uppercase">PAX<br><span class="font-normal normal-case text-[10px] text-gray-400">(Orang)</span></th>
                             <th class="py-3 px-3 text-center text-xs font-bold text-purple-500 uppercase">Souvenir<br><span class="font-normal normal-case text-[10px] text-gray-400">(Jatah / Diambil)</span></th>
                             <th class="py-3 px-4 text-left text-xs font-bold text-amber-500 uppercase whitespace-nowrap">Ditambahkan</th>
-                            <th class="py-3 px-3 text-center text-xs font-bold text-gray-400 uppercase">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
@@ -176,7 +176,29 @@
                         <tr class="hover:bg-blue-50 dark:hover:bg-blue-900/10 transition-colors">
                             <td class="py-3 px-3 text-center"><input type="checkbox" value="{{ $guest->id }}" class="checkbox-item w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-blue-600 cursor-pointer"></td>
                             <td class="py-3 px-3 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-400 text-xs font-bold">{{ $index + 1 }}</span></td>
-                             <td class="py-3 px-4"><p class="text-sm font-bold text-gray-900 dark:text-white uppercase">@if(request('search')){!! preg_replace('/('.preg_quote(request('search'),'/').')/i','<mark class="bg-yellow-200 rounded px-0.5">$1</mark>',$guest->name) !!}@else{{ $guest->name }}@endif</p></td>
+                             <td class="py-3 px-4">
+                                <div class="flex items-center gap-2">
+                                    <p class="text-sm font-bold text-gray-900 dark:text-white uppercase">@if(request('search')){!! preg_replace('/('.preg_quote(request('search'),'/').')/i','<mark class="bg-yellow-200 rounded px-0.5">$1</mark>',$guest->name) !!}@else{{ $guest->name }}@endif</p>
+                                    @if($guest->is_vip)
+                                        <span class="bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 text-[10px] uppercase font-black px-1.5 py-0.5 rounded border border-amber-300 dark:border-amber-700 shadow-sm">VIP</span>
+                                    @endif
+                                </div>
+                            </td>
+                            <td class="py-3 px-2 text-center" x-data>
+                                <div class="flex items-center justify-center gap-1">
+                                    <button x-on:click.prevent="$dispatch('open-modal','edit-guest-{{ $guest->id }}')" class="inline-flex items-center justify-center w-7 h-7 rounded bg-amber-50 dark:bg-amber-900/30 text-amber-600 hover:bg-amber-100 border border-amber-200 dark:border-amber-800 transition hover:scale-105 active:scale-95" title="Edit">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                    </button>
+                                    @if(Auth::user()->invitation_link)
+                                        <button onclick="openWhatsAppModal('{{ Auth::user()->invitation_link }}', '{{ $guest->name }}')" class="inline-flex items-center justify-center w-7 h-7 rounded bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 hover:bg-emerald-100 border border-emerald-200 dark:border-emerald-800 transition hover:scale-105 active:scale-95" title="Kirim via WhatsApp">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m-5 4h5m-5 4h5m1 8l-4-4m0 0l4-4m-4 4h12"/></svg>
+                                        </button>
+                                    @endif
+                                    <button x-on:click.prevent="$dispatch('open-modal','delete-guest-{{ $guest->id }}')" class="inline-flex items-center justify-center w-7 h-7 rounded bg-red-50 dark:bg-red-900/30 text-red-600 hover:bg-red-100 border border-red-200 dark:border-red-800 transition hover:scale-105 active:scale-95" title="Hapus">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                    </button>
+                                </div>
+                            </td>
                             <td class="py-3 px-3 text-center">
                                 <span class="inline-flex flex-col items-center">
                                     <span class="text-xl font-black text-emerald-700 dark:text-emerald-400">
@@ -207,20 +229,6 @@
                                     {{ \Carbon\Carbon::parse($guest->created_at)->timezone('Asia/Jakarta')->format('H:i') }} WIB
                                 </p>
                             </td>
-                            <td class="py-3 px-3 text-center" x-data>
-                                <div class="flex items-center justify-center gap-1.5">
-                                    <button x-on:click.prevent="$dispatch('open-modal','edit-guest-{{ $guest->id }}')" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-900/30 text-amber-600 hover:bg-amber-100 border border-amber-200 dark:border-amber-800 transition hover:scale-105 active:scale-95" title="Edit">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-                                    </button>
-                                    @if(Auth::user()->invitation_link)
-                                        <button onclick="openWhatsAppModal('{{ Auth::user()->invitation_link }}', '{{ $guest->name }}')" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 hover:bg-emerald-100 border border-emerald-200 dark:border-emerald-800 transition hover:scale-105 active:scale-95" title="Kirim via WhatsApp">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m-5 4h5m-5 4h5m1 8l-4-4m0 0l4-4m-4 4h12"/></svg>
-                                        </button>
-                                    @endif
-                                    <button x-on:click.prevent="$dispatch('open-modal','delete-guest-{{ $guest->id }}')" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-red-50 dark:bg-red-900/30 text-red-600 hover:bg-red-100 border border-red-200 dark:border-red-800 transition hover:scale-105 active:scale-95" title="Hapus">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                                    </button>
-                                </div>
                                 <x-modal name="edit-guest-{{ $guest->id }}" focusable>
                                     <form method="post" action="{{ route('guests.update', $guest->id) }}" class="p-6">
                                         @csrf @method('PUT')
@@ -230,6 +238,10 @@
                                             <div><h2 class="text-base font-bold text-gray-900 dark:text-white">Edit Data Tamu</h2><span class="text-xs font-semibold text-blue-600 bg-blue-50 dark:bg-blue-900/50 px-2 py-0.5 rounded-full">Jatah: {{ $guest->pax }} Orang | {{ $guest->souvenir_quota }} Souvenir</span></div>
                                         </div>
                                         <div class="mb-4"><x-input-label for="name_{{ $guest->id }}" value="Nama Tamu"/><x-text-input id="name_{{ $guest->id }}" name="name" type="text" class="mt-1 block w-full uppercase text-black" value="{{ $guest->name }}" required/></div>
+                                        <div class="mb-4 flex items-center">
+                                            <input id="is_vip_{{ $guest->id }}" type="checkbox" name="is_vip" value="1" class="w-5 h-5 rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" {{ $guest->is_vip ? 'checked' : '' }}>
+                                            <label for="is_vip_{{ $guest->id }}" class="ml-2 block text-sm text-gray-900 dark:text-gray-300 font-bold uppercase">Tandai sebagai VIP</label>
+                                        </div>
                                         <div class="bg-amber-50 dark:bg-amber-900/20 p-4 rounded-xl border border-amber-200 dark:border-amber-800 mb-5"
                                              x-data="{
                                                 online: {{ $guest->pax_online ?? 0 }},
@@ -302,13 +314,14 @@
                 </div>
                 <div class="p-5">
                     <p class="text-xs font-bold text-gray-500 uppercase mb-3">Pilih Kata Pengantar:</p>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-4">
                         <button id="wa-btn-formal" onclick="setWaTemplate('formal')" class="py-2 px-3 rounded-xl text-xs font-bold border border-gray-200 dark:border-gray-600 transition bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300">📄 Formal</button>
                         <button id="wa-btn-muslim" onclick="setWaTemplate('muslim')" class="py-2 px-3 rounded-xl text-xs font-bold border border-emerald-300 transition ring-2 ring-emerald-500 bg-emerald-50 text-emerald-700">🕌 Muslim</button>
                         <button id="wa-btn-nasrani" onclick="setWaTemplate('nasrani')" class="py-2 px-3 rounded-xl text-xs font-bold border border-gray-200 dark:border-gray-600 transition bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300">✝️ Nasrani</button>
                         <button id="wa-btn-hindu" onclick="setWaTemplate('hindu')" class="py-2 px-3 rounded-xl text-xs font-bold border border-gray-200 dark:border-gray-600 transition bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300">🕉️ Hindu</button>
+                        <button id="wa-btn-custom" onclick="setWaTemplate('custom')" class="py-2 px-3 rounded-xl text-xs font-bold border border-gray-200 dark:border-gray-600 transition bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300">✏️ Custom</button>
                     </div>
-                    <div class="bg-gray-50 dark:bg-gray-700 rounded-xl p-4 mb-4 text-sm text-gray-700 dark:text-gray-300 max-h-48 overflow-y-auto whitespace-pre-wrap leading-relaxed border border-gray-200 dark:border-gray-600" id="wa-preview-box">Memuat preview...</div>
+                    <textarea class="w-full bg-gray-50 dark:bg-gray-700 rounded-xl p-4 mb-4 text-sm text-gray-700 dark:text-gray-300 h-40 focus:border-emerald-500 focus:ring focus:ring-emerald-200 focus:ring-opacity-50 border border-gray-200 dark:border-gray-600 resize-none shadow-inner" id="wa-preview-box">Memuat preview...</textarea>
                     <div class="flex gap-2">
                         <button onclick="copyWaText()" class="flex-1 flex items-center justify-center gap-2 py-3 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-bold rounded-xl text-sm transition active:scale-95">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
@@ -346,6 +359,10 @@
             <form method="POST" action="{{ route('guests.store') }}">
                 @csrf<input type="hidden" name="source" value="list_tamu">
                 <div class="mb-4"><x-input-label for="manual_name" value="Nama Tamu"/><x-text-input id="manual_name" class="block mt-1 w-full uppercase" type="text" name="name" required autofocus placeholder="Contoh: BPK. BUDI"/></div>
+                <div class="mb-4 flex items-center">
+                    <input id="is_vip_new" type="checkbox" name="is_vip" value="1" class="w-5 h-5 rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500">
+                    <label for="is_vip_new" class="ml-2 block text-sm text-gray-900 dark:text-gray-300 font-bold uppercase">Tandai sebagai VIP</label>
+                </div>
                 <div class="bg-gray-50 dark:bg-gray-700/50 p-4 rounded-xl border border-gray-200 dark:border-gray-600 mb-5"
                      x-data="{
                         online: 0,
@@ -479,7 +496,8 @@
             formal: (nama, link) => `Tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i *${nama}* untuk menghadiri acara kami.\n\n*Berikut link undangan kami*, untuk info lengkap dari acara bisa kunjungi :\n\n${link}\n\nMerupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan untuk hadir dan memberikan doa restu.\n\n*Mohon maaf perihal undangan hanya di bagikan melalui pesan ini.*\n\nDan agar selalu menjaga kesehatan bersama serta datang pada waktu yang telah ditentukan.*\n\nTerima kasih banyak atas perhatiannya.`,
             muslim: (nama, link) => `_Assalamualaikum Warahmatullahi Wabarakatuh_\n\nTanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i *${nama}* untuk menghadiri acara kami.\n\n*Berikut link undangan kami*, untuk info lengkap dari acara bisa kunjungi :\n\n${link}\n\nMerupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan untuk hadir dan memberikan doa restu.\n\n*Mohon maaf perihal undangan hanya di bagikan melalui pesan ini.*\n\nDan agar selalu menjaga kesehatan bersama serta datang pada waktu yang telah ditentukan.*\n\nTerima kasih banyak atas perhatiannya.\n\n_Wassalamualaikum Warahmatullahi Wabarakatuh_`,
             nasrani: (nama, link) => `Kepada Yth.\n*${nama}*\n\nSalam Sejahtera Bagi Kita Semua. Tuhan membuat segala sesuatu indah pada waktunya dan mempersatukan kami dalam suatu ikatan pernikahan kudus, semoga Tuhan memberkati dalam mengiringi pernikahan kami.\n\nTanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i: untuk menghadiri acara kami.\n\nBerikut link undangan kami:\n\n${link}\n\nMerupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan untuk hadir dan memberikan doa restu.\n\n*Mohon maaf perihal undangan hanya di bagikan melalui pesan ini.*\n\nDan agar selalu menjaga kesehatan bersama serta datang pada waktu yang telah ditentukan.* Semoga kita semua diberikan kesehatan dan tetap dibawah lindungan-Nya.\n\nTerima kasih.`,
-            hindu: (nama, link) => `Kepada Yth.\n*${nama}*\n\nOm Swastiastu\n\nTanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i, teman sekaligus sahabat, untuk menghadiri acara pernikahan kami :\n\nBerikut link undangan kami untuk info lengkap dari acara bisa kunjungi :\n\n${link}\n\nMerupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan untuk hadir dan memberikan doa restu.\n\nMohon maaf perihal undangan hanya di bagikan melalui pesan ini. Dan agar selalu menjaga kesehatan bersama serta datang pada waktu yang telah ditentukan. Terima kasih banyak atas perhatiannya.\n\nOm Shanti, Shanti, Shanti, Om.`
+            hindu: (nama, link) => `Kepada Yth.\n*${nama}*\n\nOm Swastiastu\n\nTanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i, teman sekaligus sahabat, untuk menghadiri acara pernikahan kami :\n\nBerikut link undangan kami untuk info lengkap dari acara bisa kunjungi :\n\n${link}\n\nMerupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan untuk hadir dan memberikan doa restu.\n\nMohon maaf perihal undangan hanya di bagikan melalui pesan ini. Dan agar selalu menjaga kesehatan bersama serta datang pada waktu yang telah ditentukan. Terima kasih banyak atas perhatiannya.\n\nOm Shanti, Shanti, Shanti, Om.`,
+            custom: (nama, link) => `Kepada Yth.\n*${nama}*\n\n[Ketik Pesan Custom Anda Di Sini]\n\nLink Undangan: ${link}`
         };
 
         // WA Modal state (pure JS, no Alpine dependency)
@@ -504,13 +522,13 @@
         function setWaTemplate(tpl) {
             window._waState.template = tpl;
             // Reset semua tombol ke default
-            ['formal','muslim','nasrani','hindu'].forEach(function(t) {
+            ['formal','muslim','nasrani','hindu','custom'].forEach(function(t) {
                 var btn = document.getElementById('wa-btn-' + t);
                 if (!btn) return;
-                btn.className = 'py-2 px-3 rounded-xl text-xs font-bold border border-gray-200 transition bg-gray-50 text-gray-600';
+                btn.className = 'py-2 px-3 rounded-xl text-xs font-bold border border-gray-200 dark:border-gray-600 transition bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300';
             });
             // Highlight tombol aktif
-            var activeColors = { formal: 'ring-2 ring-blue-500 bg-blue-50 text-blue-700', muslim: 'ring-2 ring-emerald-500 bg-emerald-50 text-emerald-700', nasrani: 'ring-2 ring-sky-500 bg-sky-50 text-sky-700', hindu: 'ring-2 ring-orange-500 bg-orange-50 text-orange-700' };
+            var activeColors = { formal: 'ring-2 ring-blue-500 bg-blue-50 text-blue-700', muslim: 'ring-2 ring-emerald-500 bg-emerald-50 text-emerald-700', nasrani: 'ring-2 ring-sky-500 bg-sky-50 text-sky-700', hindu: 'ring-2 ring-orange-500 bg-orange-50 text-orange-700', custom: 'ring-2 ring-indigo-500 bg-indigo-50 text-indigo-700' };
             var btn = document.getElementById('wa-btn-' + tpl);
             if (btn) btn.className = 'py-2 px-3 rounded-xl text-xs font-bold border transition ' + activeColors[tpl];
             updateWaPreview();
@@ -522,13 +540,11 @@
             const { guestName, baseUrl, template } = window._waState;
             const link = buildInvitationUrl(baseUrl, guestName);
             const fn = waTemplates[template];
-            box.innerText = fn ? fn(guestName, link) : '';
+            box.value = fn ? fn(guestName, link) : '';
         }
 
         function copyWaText() {
-            const { guestName, baseUrl, template } = window._waState;
-            const link = buildInvitationUrl(baseUrl, guestName);
-            const text = waTemplates[template](guestName, link);
+            const text = document.getElementById('wa-preview-box').value;
             navigator.clipboard.writeText(text).then(() => {
                 alert('Teks undangan berhasil disalin!');
             }).catch(() => {
@@ -537,9 +553,7 @@
         }
 
         function sendWhatsApp() {
-            const { guestName, baseUrl, template } = window._waState;
-            const link = buildInvitationUrl(baseUrl, guestName);
-            const text = waTemplates[template](guestName, link);
+            const text = document.getElementById('wa-preview-box').value;
             window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
         }
     </script>

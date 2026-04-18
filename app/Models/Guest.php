@@ -26,6 +26,7 @@ class Guest extends Model
         'server_number',
         'check_in_at',
         'souvenir_quota',
+        'is_vip',
     ];
 
     // Cast tipe data agar otomatis dikonversi oleh Laravel

@@ -102,7 +102,14 @@
                                     <div class="w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center mx-auto text-gray-400 dark:text-gray-500 text-xs font-black uppercase">{{ substr($guest->name, 0, 1) }}</div>
                                 @endif
                             </td>
-                            <td class="py-3 px-4"><p class="text-sm font-bold text-gray-900 dark:text-white uppercase">{{ $guest->name }}</p></td>
+                            <td class="py-3 px-4">
+                                <div class="flex flex-wrap gap-1.5 items-center">
+                                    <p class="text-sm font-bold text-gray-900 dark:text-white uppercase">{{ $guest->name }}</p>
+                                    @if($guest->is_vip)
+                                        <span class="bg-[#5D4037] text-[#FFCDD2] text-[9px] uppercase font-bold px-2 py-0.5 rounded-full whitespace-nowrap shadow-sm border border-[#4E342E]">VIP</span>
+                                    @endif
+                                </div>
+                            </td>
                             <td class="py-3 px-3 text-center"><span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-400">Kehadiran</span></td>
                             <td class="py-3 px-3 text-center">
                                 <span class="inline-flex flex-col items-center">
