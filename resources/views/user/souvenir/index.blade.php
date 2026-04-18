@@ -7,7 +7,7 @@
 
     <div class="min-h-screen font-sans"
          x-data="{
-            selectedGuest: { id: '', name: '', pax: 0, actual_pax: 0, souvenir_pax: 0 },
+            selectedGuest: { id: '', name: '', pax: 0, actual_pax: 0, souvenir_pax: 0, souvenir_quota: 0 },
             historyGuest: { name: '', logs: [] },
             editingLog: { id: null, name: '', pax: 0 },
             deletingLog: { id: null, name: '' },
@@ -203,13 +203,13 @@
                              @click="filterQuery = guest.name; searchResults = []">
                             <div>
                                 <p class="font-bold text-gray-900 dark:text-white text-sm uppercase" x-text="guest.name"></p>
-                                <p class="text-xs text-gray-500 dark:text-gray-400">Jatah: <span class="font-semibold" x-text="guest.pax"></span></p>
+                                <p class="text-xs text-gray-500 dark:text-gray-400">Jatah: <span class="font-semibold" x-text="guest.souvenir_quota"></span></p>
                             </div>
                             <span class="text-[11px] font-bold px-2.5 py-1 rounded-full"
-                                  :class="guest.souvenir_pax > 0
+                                  :class="guest.souvenir_pax >= guest.souvenir_quota
                                     ? 'bg-gray-100 dark:bg-gray-600 text-gray-600 dark:text-gray-300'
                                     : 'bg-purple-100 dark:bg-purple-900 text-purple-700 dark:text-purple-300'"
-                                  x-text="guest.souvenir_pax > 0 ? '✓ SUDAH' : '✗ BELUM'">
+                                  x-text="guest.souvenir_pax >= guest.souvenir_quota ? '✓ SUDAH' : '✗ BELUM'">
                             </span>
                         </div>
                     </template>
@@ -408,9 +408,9 @@
                                 {{-- Kolom Status Kuota (mirip halaman scan) --}}
                                 <td class="py-3 px-4 text-center">
                                     <div class="flex flex-col items-center">
-                                        <span class="text-sm font-black {{ $log->guest->souvenir_pax > $log->guest->pax ? 'text-red-600' : 'text-gray-900 dark:text-white' }}">{{ $log->guest->souvenir_pax }}</span>
-                                        <span class="text-gray-400 text-[10px]">/ {{ $log->guest->pax }}</span>
-                                        @if($log->guest->souvenir_pax > $log->guest->pax)
+                                        <span class="text-sm font-black {{ $log->guest->souvenir_pax > $log->guest->souvenir_quota ? 'text-red-600' : 'text-gray-900 dark:text-white' }}">{{ $log->guest->souvenir_pax }}</span>
+                                        <span class="text-gray-400 text-[10px]">/ {{ $log->guest->souvenir_quota }}</span>
+                                        @if($log->guest->souvenir_pax > $log->guest->souvenir_quota)
                                             <span class="text-[10px] text-red-600 font-bold bg-red-100 px-1.5 py-0.5 rounded-full mt-0.5">OVER</span>
                                         @endif
                                     </div>
@@ -482,7 +482,7 @@
                     <div class="grid grid-cols-3 gap-3 mt-4">
                         <div class="bg-white dark:bg-gray-800 rounded-xl p-3 text-center border border-gray-100 dark:border-gray-700 shadow-sm">
                             <p class="text-[10px] font-bold text-gray-400 uppercase mb-1">Total Jatah</p>
-                            <p class="text-2xl font-black text-gray-900 dark:text-white" x-text="selectedGuest.pax"></p>
+                            <p class="text-2xl font-black text-gray-900 dark:text-white" x-text="selectedGuest.souvenir_quota"></p>
                         </div>
                         <div class="bg-white dark:bg-gray-800 rounded-xl p-3 text-center border border-gray-100 dark:border-gray-700 shadow-sm">
                             <p class="text-[10px] font-bold text-gray-400 uppercase mb-1">Sudah Ambil</p>
@@ -490,16 +490,16 @@
                         </div>
                         <div class="bg-white dark:bg-gray-800 rounded-xl p-3 text-center border border-gray-100 dark:border-gray-700 shadow-sm">
                             <p class="text-[10px] font-bold uppercase mb-1"
-                               :class="(selectedGuest.pax - selectedGuest.souvenir_pax) <= 0 ? 'text-red-400' : 'text-gray-400'">Sisa</p>
+                               :class="(selectedGuest.souvenir_quota - selectedGuest.souvenir_pax) <= 0 ? 'text-red-400' : 'text-gray-400'">Sisa</p>
                             <p class="text-2xl font-black"
-                               :class="(selectedGuest.pax - selectedGuest.souvenir_pax) <= 0 ? 'text-red-500' : 'text-emerald-600'"
-                               x-text="selectedGuest.pax - selectedGuest.souvenir_pax"></p>
+                               :class="(selectedGuest.souvenir_quota - selectedGuest.souvenir_pax) <= 0 ? 'text-red-500' : 'text-emerald-600'"
+                               x-text="selectedGuest.souvenir_quota - selectedGuest.souvenir_pax"></p>
                         </div>
                     </div>
                 </div>
 
                 {{-- Peringatan jika jatah habis (tapi form tetap tampil) --}}
-                <template x-if="selectedGuest.pax - selectedGuest.souvenir_pax <= 0">
+                <template x-if="selectedGuest.souvenir_quota - selectedGuest.souvenir_pax <= 0">
                     <div class="mb-4 bg-amber-500 text-white p-4 rounded-xl text-center shadow">
                         <strong class="text-lg">⚠️ JATAH SOUVENIR HABIS!</strong><br>
                         <span class="text-sm">Pengambilan tetap dapat dilanjutkan (override kuota).</span>
@@ -514,7 +514,7 @@
                             Jumlah Souvenir Diambil
                         </label>
                         <input class="block w-full text-center text-4xl font-black border-2 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-4 focus:ring-2 outline-none transition"
-                               :class="(selectedGuest.pax - selectedGuest.souvenir_pax) <= 0
+                               :class="(selectedGuest.souvenir_quota - selectedGuest.souvenir_pax) <= 0
                                    ? 'border-amber-400 dark:border-amber-600 focus:border-amber-500 focus:ring-amber-500/20'
                                    : 'border-purple-300 dark:border-purple-700 focus:border-purple-500 focus:ring-purple-500/20'"
                                type="number" name="pax_in" x-model.number="paxInput"
@@ -522,7 +522,7 @@
                     </div>
                     <button type="submit"
                             class="w-full py-4 text-white font-black text-sm uppercase tracking-widest rounded-xl shadow-lg transition-all hover:opacity-90 active:scale-98"
-                            :style="(selectedGuest.pax - selectedGuest.souvenir_pax) <= 0
+                            :style="(selectedGuest.souvenir_quota - selectedGuest.souvenir_pax) <= 0
                                 ? 'background: linear-gradient(135deg, #b45309, #f59e0b);'
                                 : 'background: linear-gradient(135deg, #7c3aed, #a855f7);'">
                         ✓ SERAHKAN SOUVENIR
@@ -704,7 +704,7 @@
                             if (data.length > 0) {
                                 resultsDiv.classList.remove('hidden');
                                 data.forEach(guest => {
-                                    const sisa   = guest.pax - (guest.souvenir_pax || 0);
+                                    const sisa   = guest.souvenir_quota - (guest.souvenir_pax || 0);
                                     const isFull = sisa <= 0;
                                     const item   = document.createElement('div');
                                     item.className = `flex items-center justify-between p-3 cursor-pointer hover:bg-purple-50 transition-colors ${isFull ? 'bg-red-50' : 'bg-white'}`;
@@ -713,7 +713,7 @@
                                             <p class="font-bold text-sm text-gray-900 uppercase">${guest.name}</p>
                                             <p class="text-xs font-semibold mt-0.5 ${isFull ? 'text-red-500' : 'text-purple-600'}">${isFull ? '✗ Jatah Habis' : '✓ Sisa: ' + sisa + ' pcs'}</p>
                                         </div>
-                                        <span class="text-xs font-bold px-2.5 py-1 rounded-full border ${isFull ? 'border-red-200 bg-red-50 text-red-600' : 'border-purple-200 bg-purple-50 text-purple-700'}">Total: ${guest.pax}</span>
+                                        <span class="text-xs font-bold px-2.5 py-1 rounded-full border ${isFull ? 'border-red-200 bg-red-50 text-red-600' : 'border-purple-200 bg-purple-50 text-purple-700'}">Jatah: ${guest.souvenir_quota}</span>
                                     `;
                                     item.addEventListener('click', () => {
                                         window.dispatchEvent(new CustomEvent('set-selected-guest', {
@@ -799,7 +799,7 @@
                             if (data.length > 0) {
                                 const guest = data[0];
                                 window.dispatchEvent(new CustomEvent('set-selected-guest', {
-                                    detail: { ...guest, souvenir_pax: guest.souvenir_pax || 0 }
+                                    detail: { ...guest, souvenir_pax: guest.souvenir_pax || 0, souvenir_quota: guest.souvenir_quota || 0 }
                                 }));
                                 status.innerHTML = '<span class="text-emerald-600 font-bold">✓ Tamu ditemukan: ' + guest.name + '</span>';
                             } else {

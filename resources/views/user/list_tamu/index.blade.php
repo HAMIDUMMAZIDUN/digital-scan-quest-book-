@@ -165,8 +165,8 @@
                             <th class="w-10 py-3 px-3 text-center"><input type="checkbox" id="select-all" class="w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-blue-600 cursor-pointer"></th>
                             <th class="py-3 px-3 text-center text-xs font-bold text-gray-400 uppercase">No</th>
                             <th class="py-3 px-4 text-left text-xs font-bold text-gray-400 uppercase">Nama Tamu</th>
-                            <th class="py-3 px-3 text-center text-xs font-bold text-emerald-600 uppercase">PAX<br><span class="font-normal normal-case text-[10px] text-gray-400">(Jumlah Orang)</span></th>
-                            <th class="py-3 px-3 text-center text-xs font-bold text-purple-500 uppercase">Souvenir<br><span class="font-normal normal-case text-[10px] text-gray-400">(Jumlah)</span></th>
+                            <th class="py-3 px-3 text-center text-xs font-bold text-emerald-600 uppercase">PAX<br><span class="font-normal normal-case text-[10px] text-gray-400">(Orang)</span></th>
+                            <th class="py-3 px-3 text-center text-xs font-bold text-purple-500 uppercase">Souvenir<br><span class="font-normal normal-case text-[10px] text-gray-400">(Jatah / Diambil)</span></th>
                             <th class="py-3 px-4 text-left text-xs font-bold text-amber-500 uppercase whitespace-nowrap">Ditambahkan</th>
                             <th class="py-3 px-3 text-center text-xs font-bold text-gray-400 uppercase">Aksi</th>
                         </tr>
@@ -179,12 +179,25 @@
                              <td class="py-3 px-4"><p class="text-sm font-bold text-gray-900 dark:text-white uppercase">@if(request('search')){!! preg_replace('/('.preg_quote(request('search'),'/').')/i','<mark class="bg-yellow-200 rounded px-0.5">$1</mark>',$guest->name) !!}@else{{ $guest->name }}@endif</p></td>
                             <td class="py-3 px-3 text-center">
                                 <span class="inline-flex flex-col items-center">
-                                    <span class="text-xl font-black text-emerald-700 dark:text-emerald-400">{{ $guest->pax }}</span>
-                                    <span class="text-[10px] text-gray-400">({{ ($guest->pax_online??0) }} online + {{ ($guest->pax_physical??0) }} fisik)</span>
+                                    <span class="text-xl font-black text-emerald-700 dark:text-emerald-400">
+                                        {{ $guest->pax - ($guest->actual_pax ?? 0) }}
+                                    </span>
+                                    <span class="text-[10px] text-gray-500 font-bold uppercase tracking-tighter">
+                                        Jatah: {{ $guest->pax }} | Hadir: {{ $guest->actual_pax ?? 0 }}
+                                    </span>
+                                    <span class="text-[9px] text-emerald-600 font-black uppercase">Sisa Orang</span>
                                 </span>
                             </td>
                             <td class="py-3 px-3 text-center">
-                                <span class="text-xl font-black text-purple-600 dark:text-purple-400">{{ $guest->souvenir_pax ?? 0 }}</span>
+                                <span class="inline-flex flex-col items-center">
+                                    <span class="text-xl font-black text-purple-600 dark:text-purple-400">
+                                        {{ ($guest->souvenir_quota ?? $guest->pax) - ($guest->souvenir_pax ?? 0) }}
+                                    </span>
+                                    <span class="text-[10px] text-gray-500 font-bold uppercase tracking-tighter">
+                                        Jatah: {{ $guest->souvenir_quota ?? $guest->pax }} | Ambil: {{ $guest->souvenir_pax ?? 0 }}
+                                    </span>
+                                    <span class="text-[9px] text-purple-600 font-black uppercase">Sisa Souvenir</span>
+                                </span>
                             </td>
                             <td class="py-3 px-4">
                                 <p class="text-xs font-mono font-bold text-gray-800 dark:text-gray-200">
@@ -214,14 +227,24 @@
                                         <input type="hidden" name="source" value="list_tamu">
                                         <div class="flex items-center gap-3 mb-5 pb-4 border-b border-gray-100 dark:border-gray-700">
                                             <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/50 flex items-center justify-center flex-shrink-0"><svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg></div>
-                                            <div><h2 class="text-base font-bold text-gray-900 dark:text-white">Edit Data Tamu</h2><span class="text-xs font-semibold text-blue-600 bg-blue-50 dark:bg-blue-900/50 px-2 py-0.5 rounded-full">Kuota: {{ $guest->pax }}</span></div>
+                                            <div><h2 class="text-base font-bold text-gray-900 dark:text-white">Edit Data Tamu</h2><span class="text-xs font-semibold text-blue-600 bg-blue-50 dark:bg-blue-900/50 px-2 py-0.5 rounded-full">Jatah: {{ $guest->pax }} Orang | {{ $guest->souvenir_quota }} Souvenir</span></div>
                                         </div>
                                         <div class="mb-4"><x-input-label for="name_{{ $guest->id }}" value="Nama Tamu"/><x-text-input id="name_{{ $guest->id }}" name="name" type="text" class="mt-1 block w-full uppercase text-black" value="{{ $guest->name }}" required/></div>
-                                        <div class="bg-amber-50 dark:bg-amber-900/20 p-4 rounded-xl border border-amber-200 dark:border-amber-800 mb-5">
-                                            <p class="text-xs text-amber-700 dark:text-amber-400 mb-3 font-bold text-center uppercase">âš  Isi ulang untuk hitung total baru</p>
-                                            <div class="grid grid-cols-2 gap-3">
-                                                <div><x-input-label value="Jatah Online" class="!text-gray-700 dark:!text-gray-300 text-xs"/><x-text-input name="pax_online" type="number" min="0" value="0" class="mt-1 block w-full text-center text-black" required/></div>
-                                                <div><x-input-label value="Jatah Fisik" class="!text-gray-700 dark:!text-gray-300 text-xs"/><x-text-input name="pax_physical" type="number" min="0" value="0" class="mt-1 block w-full text-center text-black" required/></div>
+                                        <div class="bg-amber-50 dark:bg-amber-900/20 p-4 rounded-xl border border-amber-200 dark:border-amber-800 mb-5"
+                                             x-data="{
+                                                online: {{ $guest->pax_online ?? 0 }},
+                                                physical: {{ $guest->pax_physical ?? 0 }},
+                                                souvenir: {{ $guest->souvenir_quota ?? 0 }},
+                                                sync() { this.souvenir = parseInt(this.online || 0) + parseInt(this.physical || 0) }
+                                             }">
+                                            <p class="text-xs text-amber-700 dark:text-amber-400 mb-3 font-bold text-center uppercase">⚠️ Isi ulang untuk hitung total baru</p>
+                                            <div class="grid grid-cols-2 gap-3 mb-3">
+                                                <div><x-input-label value="Jatah Online" class="!text-gray-700 dark:!text-gray-300 text-xs"/><x-text-input name="pax_online" type="number" min="0" x-model="online" @input="sync()" class="mt-1 block w-full text-center text-black" required/></div>
+                                                <div><x-input-label value="Jatah Fisik" class="!text-gray-700 dark:!text-gray-300 text-xs"/><x-text-input name="pax_physical" type="number" min="0" x-model="physical" @input="sync()" class="mt-1 block w-full text-center text-black" required/></div>
+                                            </div>
+                                            <div>
+                                                <x-input-label value="Jatah Souvenir" class="!text-gray-700 dark:!text-gray-300 text-xs text-center"/>
+                                                <x-text-input name="souvenir_quota" type="number" min="0" x-model="souvenir" class="mt-1 block w-full text-center text-black font-black" required/>
                                             </div>
                                         </div>
                                         <div class="flex gap-2">
@@ -323,11 +346,18 @@
             <form method="POST" action="{{ route('guests.store') }}">
                 @csrf<input type="hidden" name="source" value="list_tamu">
                 <div class="mb-4"><x-input-label for="manual_name" value="Nama Tamu"/><x-text-input id="manual_name" class="block mt-1 w-full uppercase" type="text" name="name" required autofocus placeholder="Contoh: BPK. BUDI"/></div>
-                <div class="bg-gray-50 dark:bg-gray-700/50 p-4 rounded-xl border border-gray-200 dark:border-gray-600 mb-5">
+                <div class="bg-gray-50 dark:bg-gray-700/50 p-4 rounded-xl border border-gray-200 dark:border-gray-600 mb-5"
+                     x-data="{
+                        online: 0,
+                        physical: 1,
+                        souvenir: 1,
+                        sync() { this.souvenir = parseInt(this.online || 0) + parseInt(this.physical || 0) }
+                     }">
                     <p class="text-xs font-bold text-gray-500 mb-3 uppercase text-center">Hitung Kuota</p>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div><x-input-label value="Jatah Online" class="!text-gray-700 dark:!text-gray-300 text-xs"/><x-text-input name="pax_online" type="number" min="0" value="0" class="mt-1 block w-full text-center" required/></div>
-                        <div><x-input-label value="Jatah Fisik" class="!text-gray-700 dark:!text-gray-300 text-xs"/><x-text-input name="pax_physical" type="number" min="0" value="1" class="mt-1 block w-full text-center" required/></div>
+                    <div class="grid grid-cols-3 gap-3">
+                        <div><x-input-label value="Online" class="!text-gray-700 dark:!text-gray-300 text-[10px] uppercase text-center"/><x-text-input name="pax_online" type="number" min="0" x-model="online" @input="sync()" class="mt-1 block w-full text-center text-sm" required/></div>
+                        <div><x-input-label value="Fisik" class="!text-gray-700 dark:!text-gray-300 text-[10px] uppercase text-center"/><x-text-input name="pax_physical" type="number" min="0" x-model="physical" @input="sync()" class="mt-1 block w-full text-center text-sm" required/></div>
+                        <div><x-input-label value="Souvenir" class="!text-gray-700 dark:!text-gray-300 text-[10px] uppercase text-center"/><x-text-input name="souvenir_quota" type="number" min="0" x-model="souvenir" class="mt-1 block w-full text-center text-sm font-bold border-indigo-300" required/></div>
                     </div>
                 </div>
                 <div class="flex gap-2">

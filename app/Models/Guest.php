@@ -25,6 +25,7 @@ class Guest extends Model
         'is_physical_invited',
         'server_number',
         'check_in_at',
+        'souvenir_quota',
     ];
 
     // Cast tipe data agar otomatis dikonversi oleh Laravel
@@ -34,6 +35,7 @@ class Guest extends Model
         'is_physical_invited' => 'boolean',
         'pax_online' => 'integer',
         'pax_physical' => 'integer',
+        'souvenir_quota' => 'integer',
     ];
 
     /**

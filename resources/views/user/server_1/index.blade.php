@@ -7,30 +7,70 @@
          x-data="{
             selectedGuest:{id:'',name:'',pax:0,actual_pax:0,souvenir_pax:0},
             historyGuest:{name:'',logs:[]},
-            editingLog:{id:null,name:'',pax:0},
+            editingLog:{id:null,name:'',pax:0,currentPhoto:null},
             deletingLog:{id:null,name:''},
             cameraGuest:{id:null,name:''},
-            cameraModalOpen:false,checkinCameraActive:false,photoPreview:null,stream:null,isCheckinCamera:false,
+            cameraModalOpen:false,checkinCameraActive:false,editCameraActive:false,editPhotoPreview:null,photoPreview:null,stream:null,isCheckinCamera:false,
             paxInput:1,isLoadingHistory:false,
             autoOpenName:'{{ session('not_found_name') }}',
             filterQuery:'',searchResults:[],searchLoading:false,
             get sisaKuota(){ return this.selectedGuest.pax - this.selectedGuest.actual_pax; },
-            startCamera(fromCheckin=false){
-                this.isCheckinCamera=fromCheckin; this.photoPreview=null;
-                if(fromCheckin){this.checkinCameraActive=true;}else{this.cameraModalOpen=true;}
-                this.$nextTick(()=>{
-                    let v=fromCheckin?this.$refs.videoElementCheckin:this.$refs.videoElement;
+            startCamera(mode='checkin'){
+                this.isCheckinCamera=(mode==='checkin');
+                if(mode==='checkin'){this.checkinCameraActive=true;this.photoPreview=null;}
+                else if(mode==='edit'){this.editCameraActive=true;this.editPhotoPreview=null;}
+                else{this.cameraModalOpen=true; this.photoPreview=null;}
+                const videoId = mode==='checkin'?'video_checkin':(mode==='edit'?'video_edit':'video_default');
+                const startStream = () => {
                     if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
-                        navigator.mediaDevices.getUserMedia({video:true}).then(s=>{this.stream=s;v.srcObject=s;v.play();}).catch(e=>{alert('Gagal akses kamera.');this.stopCamera();});
-                    }else{alert('Browser tidak mendukung kamera.');}
-                });
+                        const handleSuccess = (s) => {
+                            this.stream=s;
+                            let retryCount=0;
+                            const findAndPlay = () => {
+                                let v = document.getElementById(videoId);
+                                if(v){
+                                    v.srcObject=s;
+                                    v.play().catch(err=>console.error('Video play error:',err));
+                                } else if(retryCount<20){
+                                    retryCount++;
+                                    setTimeout(findAndPlay,100);
+                                } else {
+                                    alert('Gagal menemukan elemen kamera. Coba tutup modal lalu coba lagi.');
+                                    this.stopCamera();
+                                }
+                            };
+                            findAndPlay();
+                        };
+                        navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}})
+                            .then(handleSuccess)
+                            .catch(()=>{
+                                navigator.mediaDevices.getUserMedia({video:true})
+                                    .then(handleSuccess)
+                                    .catch(err=>{
+                                        alert('Gagal akses kamera: '+err.name+' - '+err.message);
+                                        this.stopCamera();
+                                    });
+                            });
+                    }else{alert('Browser tidak mendukung kamera / Wajib HTTPS atau Localhost.');}
+                };
+                this.$nextTick(()=>setTimeout(startStream, 50));
             },
-            stopCamera(){if(this.stream){this.stream.getTracks().forEach(t=>t.stop());this.stream=null;}this.cameraModalOpen=false;this.checkinCameraActive=false;},
-            takePicture(fromCheckin=false){
-                let v=fromCheckin?this.$refs.videoElementCheckin:this.$refs.videoElement,c=fromCheckin?this.$refs.canvasElementCheckin:this.$refs.canvasElement;
-                if(v&&v.srcObject){c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0,c.width,c.height);this.photoPreview=c.toDataURL('image/jpeg');c.toBlob(b=>{const f=new File([b],'wajah_tamu.jpg',{type:'image/jpeg'});const dt=new DataTransfer();dt.items.add(f);const inp=document.getElementById(fromCheckin?'checkin_photo_input':'table_photo_input');if(inp)inp.files=dt.files;},'image/jpeg');this.stopCamera();}
+            stopCamera(){if(this.stream){this.stream.getTracks().forEach(t=>t.stop());this.stream=null;}this.cameraModalOpen=false;this.checkinCameraActive=false;this.editCameraActive=false;},
+            takePicture(mode='checkin'){
+                const videoId = mode==='checkin'?'video_checkin':(mode==='edit'?'video_edit':'video_default');
+                const canvasId = mode==='checkin'?'canvas_checkin':(mode==='edit'?'canvas_edit':'canvas_default');
+                const inputId  = mode==='checkin'?'checkin_photo_input':(mode==='edit'?'edit_photo_input':'table_photo_input');
+                let v=document.getElementById(videoId), c=document.getElementById(canvasId);
+                if(v&&c&&v.srcObject){
+                    c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+                    let dataUrl=c.toDataURL('image/jpeg');
+                    if(mode==='edit'){this.editPhotoPreview=dataUrl;}else{this.photoPreview=dataUrl;}
+                    c.toBlob(b=>{const f=new File([b],'wajah_tamu.jpg',{type:'image/jpeg'});const dt=new DataTransfer();dt.items.add(f);const inp=document.getElementById(inputId);if(inp)inp.files=dt.files;},'image/jpeg');
+                    this.stopCamera();
+                }
             },
             resetCheckinForm(){this.paxInput=1;this.photoPreview=null;this.checkinCameraActive=false;let f=document.getElementById('checkin_photo_input');if(f)f.value='';},
+            resetEditPhoto(){this.editPhotoPreview=null;this.editCameraActive=false;let f=document.getElementById('edit_photo_input');if(f)f.value='';},
              activeTab:'scan'
          }"
          x-init="if(autoOpenName){$dispatch('open-modal','manual-input-modal');}"
@@ -139,7 +179,7 @@
                     <template x-for="guest in searchResults" :key="guest.id">
                         <div class="p-3 hover:bg-gray-50 dark:hover:bg-gray-700 flex justify-between items-center transition-colors cursor-pointer" @click="filterQuery=guest.name;searchResults=[]">
                             <div><p class="font-bold text-gray-900 dark:text-white text-sm uppercase" x-text="guest.name"></p><p class="text-xs text-gray-500 dark:text-gray-400">Total Pax: <span class="font-semibold" x-text="guest.pax"></span></p></div>
-                            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full" :class="guest.actual_pax>0?'bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300':'bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300'" x-text="guest.actual_pax>0?'âœ“ SUDAH MASUK':'âœ— BELUM'"></span>
+                            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full" :class="guest.actual_pax>0?'bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300':'bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300'" x-text="guest.actual_pax>0?'✓ SUDAH MASUK':'✕ BELUM'"></span>
                         </div>
                     </template>
                 </div>
@@ -165,8 +205,8 @@
                     </div>
                     <div id="mobile-qr-status" class="mt-3 text-center text-sm text-gray-500 dark:text-gray-400 font-medium">Arahkan kamera ke QR Code tamu...</div>
                     <div class="flex gap-2 mt-3">
-                        <button onclick="startMobileQR()" id="btn-start-mobile-qr" class="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs transition active:scale-95">â–¶ Mulai Scan</button>
-                        <button onclick="stopMobileQR()" id="btn-stop-mobile-qr" class="flex-1 py-2.5 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 font-bold rounded-xl text-xs transition active:scale-95" style="display:none">â¹ Stop</button>
+                        <button onclick="startMobileQR()" id="btn-start-mobile-qr" class="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs transition active:scale-95">▶ Mulai Scan</button>
+                        <button onclick="stopMobileQR()" id="btn-stop-mobile-qr" class="flex-1 py-2.5 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 font-bold rounded-xl text-xs transition active:scale-95" style="display:none">⏸ Stop</button>
                     </div>
                 </div>
             </div>
@@ -285,7 +325,7 @@
                             </td>
                             <td class="py-3 px-3 text-center">
                                 <div class="flex items-center justify-center gap-1.5">
-                                    <button title="Edit" x-on:click="editingLog={id:{{ $log->id }},name:'{{ $log->guest->name }}',pax:{{ $log->pax }}};$dispatch('open-modal','edit-log-modal');" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-900/30 text-amber-600 hover:bg-amber-100 border border-amber-200 dark:border-amber-800 transition hover:scale-105 active:scale-95"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg></button>
+                                    <button title="Edit" x-on:click="editingLog={id:{{ $log->id }},name:'{{ $log->guest->name }}',pax:{{ $log->pax }},currentPhoto:'{{ $log->guest->photo_path ? asset('uploads/guests/'.$log->guest->photo_path) : '' }}'};resetEditPhoto();$dispatch('open-modal','edit-log-modal');" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-900/30 text-amber-600 hover:bg-amber-100 border border-amber-200 dark:border-amber-800 transition hover:scale-105 active:scale-95"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg></button>
                                     <button title="Hapus" x-on:click="deletingLog={id:{{ $log->id }},name:'{{ $log->guest->name }}'};$dispatch('open-modal','delete-log-modal');" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-red-50 dark:bg-red-900/30 text-red-600 hover:bg-red-100 border border-red-200 dark:border-red-800 transition hover:scale-105 active:scale-95"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button>
                                     <button title="Riwayat" x-on:click="$dispatch('open-history',{id:{{ $log->guest->id }},name:'{{ $log->guest->name }}'})" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-900/30 text-blue-600 hover:bg-blue-100 border border-blue-200 dark:border-blue-800 transition hover:scale-105 active:scale-95"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></button>
                                 </div>
@@ -322,7 +362,7 @@
                 </div>
                 <template x-if="sisaKuota<=0">
                     <div class="mb-4 bg-amber-500 text-white p-4 rounded-xl text-center shadow">
-                        <strong class="text-lg">âš ï¸ KUOTA MELEBIHI JATAH!</strong><br><span class="text-sm">Scan tetap dapat dilanjutkan (override kuota).</span>
+                        <strong class="text-lg">⚠️ KUOTA MELEBIHI JATAH!</strong><br><span class="text-sm">Scan tetap dapat dilanjutkan (override kuota).</span>
                     </div>
                 </template>
                 <form method="POST" action="{{ route('server1.checkin') }}" enctype="multipart/form-data">
@@ -333,33 +373,33 @@
                     </div>
                     {{-- FOTO TAMU --}}
                     <div class="mb-4">
-                        <label class="block text-xs font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-2">ðŸ“· Foto Tamu (Opsional)</label>
+                        <label class="block text-xs font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-2">📸 Foto Tamu (Opsional)</label>
                         <div x-show="!checkinCameraActive && !photoPreview" class="flex gap-2">
-                            <button type="button" @click="startCamera(true)" class="flex-1 flex items-center justify-center gap-2 py-2.5 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 font-bold rounded-xl text-xs transition active:scale-95">
+                            <button type="button" @click="startCamera('checkin')" class="flex-1 flex items-center justify-center gap-2 py-2.5 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 font-bold rounded-xl text-xs transition active:scale-95">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                                 Ambil Foto
                             </button>
                         </div>
                         {{-- Kamera aktif --}}
                         <div x-show="checkinCameraActive && !photoPreview">
-                            <video x-ref="videoElementCheckin" autoplay playsinline muted class="w-full rounded-xl bg-black" style="max-height:240px;object-fit:cover"></video>
-                            <canvas x-ref="canvasElementCheckin" style="display:none"></canvas>
+                            <video id="video_checkin" autoplay playsinline muted class="w-full rounded-xl bg-black" style="max-height:240px;object-fit:cover"></video>
+                            <canvas id="canvas_checkin" style="display:none"></canvas>
                             <div class="flex gap-2 mt-2">
-                                <button type="button" @click="takePicture(true)" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs transition">ðŸ“¸ Ambil Foto</button>
+                                <button type="button" @click="takePicture('checkin')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs transition">📸 Ambil Foto</button>
                                 <button type="button" @click="stopCamera()" class="py-2.5 px-4 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 font-bold rounded-xl text-xs transition">Batal</button>
                             </div>
                         </div>
                         {{-- Preview foto --}}
                         <div x-show="photoPreview" class="relative">
                             <img :src="photoPreview" class="w-full rounded-xl object-cover border-2 border-emerald-300" style="max-height:200px">
-                            <button type="button" @click="photoPreview=null;let f=document.getElementById('checkin_photo_input');if(f)f.value='';" class="absolute top-2 right-2 w-7 h-7 bg-red-600 text-white rounded-full flex items-center justify-center text-xs font-bold hover:bg-red-700 transition">âœ•</button>
-                            <p class="text-xs text-emerald-600 font-semibold mt-1 text-center">âœ“ Foto siap disimpan</p>
+                            <button type="button" @click="photoPreview=null;let f=document.getElementById('checkin_photo_input');if(f)f.value='';" class="absolute top-2 right-2 w-7 h-7 bg-red-600 text-white rounded-full flex items-center justify-center text-xs font-bold hover:bg-red-700 transition">✖</button>
+                            <p class="text-xs text-emerald-600 font-semibold mt-1 text-center">✓ Foto siap disimpan</p>
                         </div>
                         <input type="file" id="checkin_photo_input" name="photo" accept="image/*" style="display:none">
                     </div>
                     <div class="flex gap-2 pt-3 border-t border-gray-100 dark:border-gray-700 mt-4">
                         <button type="button" x-on:click="$dispatch('close');stopCamera()" class="flex-1 py-3 border-2 border-gray-200 dark:border-gray-600 font-bold rounded-xl text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition text-sm uppercase">Tutup</button>
-                        <button type="submit" class="flex-1 text-white font-black py-3 rounded-xl uppercase tracking-wide shadow-lg transition hover:opacity-90 active:scale-95 text-sm" :style="sisaKuota<=0?'background:linear-gradient(135deg,#b45309,#f59e0b)':'background:linear-gradient(135deg,#065f46,#10b981)'">âœ“ KONFIRMASI MASUK</button>
+                        <button type="submit" class="flex-1 text-white font-black py-3 rounded-xl uppercase tracking-wide shadow-lg transition hover:opacity-90 active:scale-95 text-sm" :style="sisaKuota<=0?'background:linear-gradient(135deg,#b45309,#f59e0b)':'background:linear-gradient(135deg,#065f46,#10b981)'">✓ KONFIRMASI MASUK</button>
                     </div>
                 </form>
             </div>
@@ -425,11 +465,59 @@
                     <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/50 flex items-center justify-center flex-shrink-0"><svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg></div>
                     <div><h2 class="text-base font-bold text-gray-900 dark:text-white uppercase">Edit Data Check-In</h2><p class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase" x-text="editingLog.name"></p></div>
                 </div>
-                <form method="POST" action="{{ route('guests.logs.update') }}">
+                <form method="POST" action="{{ route('guests.logs.update') }}" enctype="multipart/form-data">
                     @csrf @method('PUT')
                     <input type="hidden" name="log_id" :value="editingLog.id">
+
+                    {{-- Jumlah --}}
                     <label class="block text-xs font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-2">Jumlah (Orang)</label>
                     <input class="w-full text-center text-4xl font-black border-2 border-gray-200 dark:border-gray-600 rounded-xl py-4 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none transition" type="number" name="pax" x-model="editingLog.pax" min="1" required>
+
+                    {{-- FOTO ULANG --}}
+                    <div class="mt-5">
+                        <label class="block text-xs font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-2">📷 Foto Tamu (Ubah / Ulang)</label>
+
+                        {{-- Foto saat ini (jika ada & belum ada foto baru) --}}
+                        <div x-show="editingLog.currentPhoto && !editPhotoPreview && !editCameraActive" class="mb-3">
+                            <p class="text-[10px] text-gray-400 font-semibold uppercase mb-1">Foto Saat Ini:</p>
+                            <div class="relative inline-block">
+                                <img :src="editingLog.currentPhoto" class="w-full max-h-40 object-cover rounded-xl border-2 border-amber-200 shadow-sm">
+                                <span class="absolute top-1.5 left-1.5 bg-amber-500 text-white text-[9px] font-bold px-2 py-0.5 rounded-full">Tersimpan</span>
+                            </div>
+                        </div>
+
+                        {{-- Tidak ada foto & kamera belum aktif & belum ada preview --}}
+                        <div x-show="!editCameraActive && !editPhotoPreview">
+                            <button type="button" @click="startCamera('edit')" class="w-full flex items-center justify-center gap-2 py-2.5 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 font-bold rounded-xl text-xs transition active:scale-95">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                <span x-text="editingLog.currentPhoto ? '🔄 Foto Ulang' : '📷 Ambil Foto'"></span>
+                            </button>
+                        </div>
+
+                        {{-- Kamera aktif (edit) --}}
+                        <div x-show="editCameraActive && !editPhotoPreview">
+                            <video id="video_edit" autoplay playsinline muted class="w-full rounded-xl bg-black" style="max-height:220px;object-fit:cover"></video>
+                            <canvas id="canvas_edit" style="display:none"></canvas>
+                            <div class="flex gap-2 mt-2">
+                                <button type="button" @click="takePicture('edit')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs transition active:scale-95">📸 Ambil Foto</button>
+                                <button type="button" @click="stopCamera()" class="py-2.5 px-4 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 font-bold rounded-xl text-xs transition">Batal</button>
+                            </div>
+                        </div>
+
+                        {{-- Preview foto baru --}}
+                        <div x-show="editPhotoPreview" class="relative">
+                            <p class="text-[10px] text-emerald-600 font-semibold uppercase mb-1">✔ Preview Foto Baru:</p>
+                            <img :src="editPhotoPreview" class="w-full rounded-xl object-cover border-2 border-emerald-300 shadow" style="max-height:200px">
+                            <button type="button" @click="resetEditPhoto()" class="absolute top-6 right-2 w-7 h-7 bg-red-600 text-white rounded-full flex items-center justify-center text-xs font-bold hover:bg-red-700 transition">✖</button>
+                            <div class="flex gap-2 mt-2">
+                                <p class="flex-1 text-xs text-emerald-600 font-semibold">✔ Foto baru siap disimpan</p>
+                                <button type="button" @click="resetEditPhoto();startCamera('edit')" class="text-xs font-bold text-blue-600 hover:text-blue-800 underline underline-offset-2">🔄 Ulang Foto</button>
+                            </div>
+                        </div>
+
+                        <input type="file" id="edit_photo_input" name="photo" accept="image/*" style="display:none">
+                    </div>
+
                     <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-white font-bold w-full py-3.5 rounded-xl mt-5 text-sm uppercase transition active:scale-95">Simpan Perubahan</button>
                 </form>
             </div>
@@ -488,7 +576,7 @@
                             const sisa = guest.pax - (guest.actual_pax || 0), isFull = sisa <= 0;
                             const item = document.createElement('div');
                             item.className = `flex items-center justify-between p-3 cursor-pointer hover:bg-emerald-50 transition-colors ${isFull ? 'bg-red-50' : 'bg-white'}`;
-                            item.innerHTML = `<div><p class="font-bold text-sm text-gray-900 uppercase">${guest.name}</p><p class="text-xs font-semibold mt-0.5 ${isFull ? 'text-red-500' : 'text-emerald-600'}">${isFull ? 'âœ— Kuota Penuh' : 'âœ“ Sisa: ' + sisa + ' orang'}</p></div><span class="text-xs font-bold px-2.5 py-1 rounded-full ${isFull ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}">Total: ${guest.pax}</span>`;
+                            item.innerHTML = `<div><p class="font-bold text-sm text-gray-900 uppercase">${guest.name}</p><p class="text-xs font-semibold mt-0.5 ${isFull ? 'text-red-500' : 'text-emerald-600'}">${isFull ? '✕ Kuota Penuh' : '✓ Sisa: ' + sisa + ' orang'}</p></div><span class="text-xs font-bold px-2.5 py-1 rounded-full ${isFull ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}">Total: ${guest.pax}</span>`;
                             item.addEventListener('click', () => {
                                 window.dispatchEvent(new CustomEvent('set-selected-guest', { detail: { id: guest.id, name: guest.name, pax: guest.pax, actual_pax: guest.actual_pax || 0 } }));
                                 resultsDiv.classList.add('hidden'); searchInput.value = '';
@@ -531,7 +619,7 @@
             const btnStop = document.getElementById('btn-stop-mobile-qr');
 
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                status.textContent = 'âš ï¸ Browser tidak mendukung akses kamera.';
+                status.textContent = '⚠️ Browser tidak mendukung akses kamera.';
                 return;
             }
 
@@ -543,11 +631,11 @@
                     video.play();
                     btnStart.style.display = 'none';
                     btnStop.style.display = 'block';
-                    status.innerHTML = '<span class="animate-pulse text-blue-600 font-bold">ðŸ“· Arahkan kamera ke QR Code...</span>';
+                    status.innerHTML = '<span class="animate-pulse text-blue-600 font-bold">📷 Arahkan kamera ke QR Code...</span>';
                     requestAnimationFrame(scanMobileQRFrame);
                 })
                 .catch(err => {
-                    status.textContent = 'âš ï¸ Gagal mengakses kamera: ' + err.message;
+                    status.textContent = '⚠️ Gagal mengakses kamera: ' + err.message;
                 });
         }
 
@@ -567,7 +655,7 @@
 
                 if (code && code.data) {
                     stopMobileQR();
-                    status.innerHTML = '<span class="text-emerald-600 font-bold">âœ“ QR terdeteksi: ' + code.data + '</span>';
+                    status.innerHTML = '<span class="text-emerald-600 font-bold">✓ QR terdeteksi: ' + code.data + '</span>';
                     // Proses hasil scan: cari tamu berdasarkan QR code data
                     fetch(`{{ route('guests.ajax_search') }}?query=${encodeURIComponent(code.data)}`)
                         .then(r => r.json())
@@ -577,9 +665,9 @@
                                 window.dispatchEvent(new CustomEvent('set-selected-guest', {
                                     detail: { id: guest.id, name: guest.name, pax: guest.pax, actual_pax: guest.actual_pax || 0 }
                                 }));
-                                status.innerHTML = '<span class="text-emerald-600 font-bold">âœ“ Tamu ditemukan: ' + guest.name + '</span>';
+                                status.innerHTML = '<span class="text-emerald-600 font-bold">✓ Tamu ditemukan: ' + guest.name + '</span>';
                             } else {
-                                status.innerHTML = '<span class="text-red-500 font-bold">âœ— Tamu tidak ditemukan untuk kode: ' + code.data + '</span>';
+                                status.innerHTML = '<span class="text-red-500 font-bold">✕ Tamu tidak ditemukan untuk kode: ' + code.data + '</span>';
                                 setTimeout(() => { startMobileQR(); }, 2000);
                             }
                         });

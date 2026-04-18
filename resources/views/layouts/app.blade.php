@@ -67,18 +67,21 @@
 </head>
 <body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white pb-24 antialiased font-sans">
 
-    <nav class="bg-white/95 dark:bg-gray-800/95 backdrop-blur-md border-b border-gray-200 dark:border-gray-700 p-4 fixed top-0 w-full z-40">
-        <div class="max-w-screen-xl mx-auto flex justify-between items-center">
+    <nav class="bg-white/95 dark:bg-gray-800/95 backdrop-blur-md border-b border-gray-200 dark:border-gray-700 px-3 py-2.5 fixed top-0 w-full z-40">
+        <div class="max-w-screen-xl mx-auto flex justify-between items-center gap-2 min-w-0">
             {{-- Logo & Title --}}
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2 min-w-0 flex-1">
                 <img src="{{ asset('img/bybiru.png') }}" alt="Logo Biru ID"
-                     class="w-8 h-8 md:w-10 md:h-10 rounded-full object-cover border border-gray-200 dark:border-gray-600 shadow-sm">
-                <h1 class="text-lg md:text-xl font-bold tracking-tight text-gray-900 dark:text-white leading-tight">
-                    DIGITAL GUESTBOOK BY BIRU ID
-                    <span class="block md:inline text-xs md:text-sm font-normal text-blue-600 dark:text-blue-400 md:ml-2">
-                        IG : BY BIRU ID - WA : 089526216334
-                    </span>
-                </h1>
+                     class="w-8 h-8 rounded-full object-cover border border-gray-200 dark:border-gray-600 shadow-sm flex-shrink-0">
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-base md:text-lg font-bold tracking-tight text-gray-900 dark:text-white leading-tight truncate">
+                        DIGITAL GUESTBOOK
+                        <span class="hidden sm:inline text-xs font-normal text-blue-600 dark:text-blue-400 ml-1">BY BIRU ID</span>
+                    </h1>
+                    <p class="text-[10px] sm:text-xs font-medium text-blue-600 dark:text-blue-400 truncate leading-tight">
+                        IG: BY BIRU ID &nbsp;·&nbsp; WA: 089526216334
+                    </p>
+                </div>
             </div>
 
             {{-- Right Side Actions --}}
@@ -141,7 +144,7 @@
         </div>
     </nav>
 
-    <main class="p-4 pt-24 max-w-screen-xl mx-auto min-h-screen">
+    <main class="p-4 pt-20 max-w-screen-xl mx-auto min-h-screen">
         {{ $slot }}
     </main>
 

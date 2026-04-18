@@ -75,26 +75,26 @@
     <table>
         <thead>
             <tr class="summary-header">
-                <th style="width: 70%; text-align: left;">KETERANGAN AKTIVITAS</th>
-                <th style="width: 30%;">TOTAL (UNIT/ORANG/PCS)</th>
+                <th style="width: 50%; text-align: left;">KETERANGAN AKTIVITAS</th>
+                <th style="width: 25%;">JATAH (TARGET)</th>
+                <th style="width: 25%;">REALISASI (HADIR/AMBIL)</th>
             </tr>
         </thead>
         <tbody>
             <tr>
-                <td class="font-bold">Jumlah Undangan Masuk (QR Scanned)</td>
+                <td class="font-bold">Jumlah Undangan (QR Scanned)</td>
+                <td class="text-center font-bold text-gray">—</td>
                 <td class="text-center font-bold text-blue" style="font-size: 12px;">{{ $total_invitation_entered }}</td>
             </tr>
             <tr>
-                <td class="font-bold">Jumlah Orang Masuk (Total Pax)</td>
+                <td class="font-bold">Jumlah Orang Masuk (Tamu)</td>
+                <td class="text-center font-bold" style="font-size: 12px; color: #666;">{{ $total_pax_jatah }}</td>
                 <td class="text-center font-bold text-green" style="font-size: 12px;">{{ $total_people_entered }}</td>
             </tr>
             <tr>
-                <td class="font-bold">Jumlah Souvenir yang Diambil</td>
+                <td class="font-bold">Jumlah Souvenir Diambil</td>
+                <td class="text-center font-bold" style="font-size: 12px; color: #666;">{{ $total_souvenir_quota }}</td>
                 <td class="text-center font-bold text-purple" style="font-size: 12px;">{{ $total_souvenir_taken }}</td>
-            </tr>
-            <tr class="bg-gray">
-                <td class="font-bold uppercase">GRAND TOTAL AKTIVITAS</td>
-                <td class="text-center font-bold" style="font-size: 12px;">{{ $grand_total_activity }}</td>
             </tr>
         </tbody>
     </table>
@@ -105,9 +105,9 @@
             <tr>
                 <th style="width: 5%;">No</th>
                 <th style="width: 10%;">Foto</th>
-                <th style="width: 40%; text-align: left;">Nama Lengkap</th>
-                <th style="width: 15%;">Jenis Scan</th>
-                <th style="width: 10%;">Pax</th>
+                <th style="width: 35%; text-align: left;">Nama Lengkap</th>
+                <th style="width: 15%;">Tamu (Pax)</th>
+                <th style="width: 15%;">Souvenir</th>
                 <th style="width: 20%;">Waktu Scan</th>
             </tr>
         </thead>
@@ -130,9 +130,15 @@
                         </td>
                         <td style="text-transform: uppercase; font-weight: bold;">{{ $guest->name }}</td>
                         <td class="text-center">
-                            <span class="badge-kehadiran">Kehadiran</span>
+                            <div style="font-weight: bold; font-size: 11px;">{{ $guest->pax - $guest->actual_pax }}</div>
+                            <div style="font-size: 7px; color: #666;">JATAH: {{ $guest->pax }}</div>
+                            <div style="font-size: 7px; color: #666;">HADIR: {{ $guest->actual_pax }}</div>
                         </td>
-                        <td class="text-center font-bold">{{ $guest->actual_pax }}</td>
+                        <td class="text-center">
+                            <div style="font-weight: bold; font-size: 11px; color: #7e22ce;">{{ ($guest->souvenir_quota ?? $guest->pax) - ($guest->souvenir_pax ?? 0) }}</div>
+                            <div style="font-size: 7px; color: #666;">JATAH: {{ $guest->souvenir_quota ?? $guest->pax }}</div>
+                            <div style="font-size: 7px; color: #666;">AMBIL: {{ $guest->souvenir_pax ?? 0 }}</div>
+                        </td>
                         <td class="text-center" style="font-size: 9px; font-family: monospace;">
                             {{ \Carbon\Carbon::parse($guest->check_in_at)->timezone('Asia/Jakarta')->format('d/m/Y H:i:s') }}
                         </td>

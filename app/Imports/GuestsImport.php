@@ -36,14 +36,18 @@ class GuestsImport implements ToModel, WithHeadingRow
 
 
         // SIMPAN KE DATABASE
+        $totalPax = $pax;
+        $souvenir_quota = $row['jatah_souvenir'] ?? $row['souvenir_quota'] ?? $totalPax;
+
         return new Guest([
             'user_id'             => Auth::id(), // ID Pemilik Akun (Multi-User)
             'name'                => $name, 
-            'pax'                 => $pax,
+            'pax'                 => $totalPax,
             'pax_online'          => $is_online ? (int)$online_value : 0,
             'pax_physical'        => $is_fisik  ? (int)$fisik_value  : 0,
             'actual_pax'          => 0, // Default 0 (belum hadir)
             'souvenir_pax'        => 0, // Default 0 (belum ambil)
+            'souvenir_quota'      => $souvenir_quota,
             'is_online_invited'   => $is_online,
             'is_physical_invited' => $is_fisik,
         ]);

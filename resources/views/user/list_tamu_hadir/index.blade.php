@@ -43,7 +43,7 @@
         </div>
 
         {{-- STATS SUMMARY --}}
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-3 mb-6">
             <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm p-4 text-center">
                 <div class="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center mx-auto mb-2">
                     <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
@@ -65,13 +65,6 @@
                 <p class="text-3xl font-black text-purple-600 dark:text-purple-400">{{ $total_souvenir_taken }}</p>
                 <p class="text-xs text-gray-500 dark:text-gray-400 font-semibold mt-1 uppercase tracking-wide">Souvenir Diambil</p>
             </div>
-            <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm p-4 text-center">
-                <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/50 flex items-center justify-center mx-auto mb-2">
-                    <svg class="w-5 h-5 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                </div>
-                <p class="text-3xl font-black text-amber-600 dark:text-amber-400">{{ $grand_total_activity }}</p>
-                <p class="text-xs text-gray-500 dark:text-gray-400 font-semibold mt-1 uppercase tracking-wide">Grand Total</p>
-            </div>
         </div>
 
         {{-- DETAIL TABLE --}}
@@ -91,7 +84,8 @@
                             <th class="py-3 px-3 text-center text-xs font-bold text-gray-400 uppercase w-14">Foto</th>
                             <th class="py-3 px-4 text-left text-xs font-bold text-gray-400 uppercase">Nama Lengkap</th>
                             <th class="py-3 px-3 text-center text-xs font-bold text-gray-400 uppercase w-28">Jenis</th>
-                            <th class="py-3 px-3 text-center text-xs font-bold text-gray-400 uppercase w-20">Pax</th>
+                            <th class="py-3 px-3 text-center text-xs font-bold text-emerald-600 uppercase w-24">Pax<br><span class="font-normal normal-case text-[10px] text-gray-400">(Tamu)</span></th>
+                            <th class="py-3 px-3 text-center text-xs font-bold text-purple-500 uppercase w-24">Souvenir<br><span class="font-normal normal-case text-[10px] text-gray-400">(Ambil)</span></th>
                             <th class="py-3 px-3 text-center text-xs font-bold text-gray-400 uppercase w-36">Waktu Scan</th>
                         </tr>
                     </thead>
@@ -110,7 +104,28 @@
                             </td>
                             <td class="py-3 px-4"><p class="text-sm font-bold text-gray-900 dark:text-white uppercase">{{ $guest->name }}</p></td>
                             <td class="py-3 px-3 text-center"><span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-400">Kehadiran</span></td>
-                            <td class="py-3 px-3 text-center"><span class="text-lg font-black text-gray-900 dark:text-white">{{ $guest->actual_pax ?? 0 }}</span></td>
+                            <td class="py-3 px-3 text-center">
+                                <span class="inline-flex flex-col items-center">
+                                    <span class="text-xl font-black text-emerald-700 dark:text-emerald-400">
+                                        {{ $guest->pax - ($guest->actual_pax ?? 0) }}
+                                    </span>
+                                    <span class="text-[9px] text-gray-500 font-bold uppercase tracking-tighter">
+                                        Jatah: {{ $guest->pax }} | Hadir: {{ $guest->actual_pax ?? 0 }}
+                                    </span>
+                                    <span class="text-[8px] text-emerald-600 font-black uppercase">Sisa Orang</span>
+                                </span>
+                            </td>
+                            <td class="py-3 px-3 text-center">
+                                <span class="inline-flex flex-col items-center">
+                                    <span class="text-xl font-black text-purple-600 dark:text-purple-400">
+                                        {{ ($guest->souvenir_quota ?? $guest->pax) - ($guest->souvenir_pax ?? 0) }}
+                                    </span>
+                                    <span class="text-[9px] text-gray-500 font-bold uppercase tracking-tighter">
+                                        Jatah: {{ $guest->souvenir_quota ?? $guest->pax }} | Ambil: {{ $guest->souvenir_pax ?? 0 }}
+                                    </span>
+                                    <span class="text-[8px] text-purple-600 font-black uppercase">Sisa Souvenir</span>
+                                </span>
+                            </td>
                             <td class="py-3 px-3 text-center">
                                 @if($guest->check_in_at)
                                     <p class="font-mono text-xs font-bold text-gray-800 dark:text-gray-200">{{ \Carbon\Carbon::parse($guest->check_in_at)->timezone('Asia/Jakarta')->format('H:i:s') }}</p>

@@ -63,7 +63,7 @@ class GuestController extends Controller
             $guests = Guest::where('user_id', Auth::id())
                             ->where('name', 'like', '%' . $query . '%')
                             ->limit(100)
-                            ->get(['id', 'name', 'pax', 'actual_pax', 'souvenir_pax', 'check_in_at']);
+                            ->get(['id', 'name', 'pax', 'actual_pax', 'souvenir_pax', 'souvenir_quota', 'check_in_at']);
 
             return response()->json($guests);
         } catch (\Exception $e) {
@@ -314,7 +314,7 @@ class GuestController extends Controller
                 ]);
 
                 $message = "BERHASIL: {$guest->name} mengambil {$paxAmbil} souvenir.";
-                if ($newTotalSouvenir > $guest->pax) {
+                if ($guest->souvenir_pax > $guest->souvenir_quota) {
                     $message .= " (Peringatan: Melebihi Jatah)";
                 }
 
@@ -371,9 +371,9 @@ class GuestController extends Controller
     {
         try {
             $request->validate([
-                'name'         => 'required|string|max:255',
                 'pax_online'   => 'required|integer|min:0',
                 'pax_physical' => 'required|integer|min:0',
+                'souvenir_quota' => 'nullable|integer|min:0',
             ]);
 
             $totalPax = (int) $request->pax_online + (int) $request->pax_physical;
@@ -387,6 +387,7 @@ class GuestController extends Controller
                 'pax_physical'        => (int) $request->pax_physical,
                 'actual_pax'          => 0,
                 'souvenir_pax'        => 0,
+                'souvenir_quota'      => $request->input('souvenir_quota') ?? $totalPax,
                 'is_online_invited'   => $request->pax_online > 0,
                 'is_physical_invited' => $request->pax_physical > 0,
             ]);
@@ -419,6 +420,8 @@ class GuestController extends Controller
             $total_invitation_entered = (clone $allGuestsQuery)->where('actual_pax', '>', 0)->count();
             $total_people_entered   = (clone $allGuestsQuery)->sum('actual_pax');
             $total_souvenir_taken   = (clone $allGuestsQuery)->sum('souvenir_pax');
+            $total_pax_jatah        = (clone $allGuestsQuery)->sum('pax');
+            $total_souvenir_quota   = (clone $allGuestsQuery)->sum('souvenir_quota');
             $grand_total_activity   = $total_people_entered + $total_souvenir_taken;
 
             $query = Guest::where('user_id', Auth::id())->where('actual_pax', '>', 0);
@@ -432,6 +435,8 @@ class GuestController extends Controller
                 'total_invitation_entered',
                 'total_people_entered',
                 'total_souvenir_taken',
+                'total_pax_jatah',
+                'total_souvenir_quota',
                 'grand_total_activity'
             ));
         } catch (\Exception $e) {
@@ -442,7 +447,12 @@ class GuestController extends Controller
     public function updateLog(Request $request)
     {
         try {
-            $request->validate(['log_id' => 'required|exists:guest_logs,id', 'pax' => 'required|integer|min:1']);
+            $request->validate([
+                'log_id' => 'required|exists:guest_logs,id',
+                'pax'    => 'required|integer|min:1',
+                'photo'  => 'nullable|image|max:5120',
+            ]);
+
             $log    = GuestLog::findOrFail($request->log_id);
             $guest  = Guest::findOrFail($log->guest_id);
             $selisih = $request->pax - $log->pax;
@@ -451,6 +461,26 @@ class GuestController extends Controller
                 $guest->increment('souvenir_pax', $selisih);
             } else {
                 $guest->increment('actual_pax', $selisih);
+            }
+
+            // Handle Photo Retake / Update
+            if ($request->hasFile('photo')) {
+                // Delete old photo file if exists
+                if ($guest->photo_path && file_exists(public_path('uploads/guests/' . $guest->photo_path))) {
+                    @unlink(public_path('uploads/guests/' . $guest->photo_path));
+                }
+
+                $file     = $request->file('photo');
+                $filename = time() . '_' . $guest->id . '.' . $file->getClientOriginalExtension();
+
+                if (!file_exists(public_path('uploads/guests'))) {
+                    mkdir(public_path('uploads/guests'), 0777, true);
+                }
+
+                $file->move(public_path('uploads/guests'), $filename);
+
+                $guest->photo_path = $filename;
+                $guest->save();
             }
 
             $log->update(['pax' => $request->pax]);
@@ -519,15 +549,19 @@ class GuestController extends Controller
 
             $total_invitation_entered = $guests->count();
             $total_people_entered     = $guests->sum('actual_pax');
-            $total_souvenir_taken     = $guests->sum('souvenir_taken');
-            $grand_total_activity     = $total_invitation_entered + $total_people_entered + $total_souvenir_taken;
+            $total_souvenir_taken     = $guests->sum('souvenir_pax');
+            $total_pax_jatah          = $guests->sum('pax');
+            $total_souvenir_quota     = $guests->sum('souvenir_quota');
+            $grand_total_activity     = $total_people_entered + $total_souvenir_taken;
 
             $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('user.list_tamu_hadir.pdf', [
-                'guests'                  => $guests,
+                'guests'                   => $guests,
                 'total_invitation_entered' => $total_invitation_entered,
-                'total_people_entered'    => $total_people_entered,
-                'total_souvenir_taken'    => $total_souvenir_taken,
-                'grand_total_activity'    => $grand_total_activity,
+                'total_people_entered'     => $total_people_entered,
+                'total_souvenir_taken'     => $total_souvenir_taken,
+                'total_pax_jatah'          => $total_pax_jatah,
+                'total_souvenir_quota'     => $total_souvenir_quota,
+                'grand_total_activity'     => $grand_total_activity,
             ]);
 
             $pdf->setPaper('a4', 'portrait');
@@ -554,6 +588,13 @@ class GuestController extends Controller
                 $data['is_physical_invited'] = $pax_physical > 0;
 
                 if ($data['pax'] == 0) $data['pax'] = 1;
+
+                // Jika souvenir_quota tidak dikirim, kita bisa membiarkannya atau mengupdate jika perlu.
+                // Namun biasanya di form edit akan dikirim.
+            }
+
+            if ($request->has('souvenir_quota')) {
+                $data['souvenir_quota'] = (int) $request->souvenir_quota;
             }
 
             $guest->update($data);
