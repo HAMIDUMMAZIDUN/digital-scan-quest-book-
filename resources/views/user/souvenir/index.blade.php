@@ -306,43 +306,65 @@
         <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
 
             {{-- Table Header --}}
-            <div class="px-5 py-4 flex items-center justify-between border-b border-gray-100 dark:border-gray-700"
+            <div class="px-5 py-4 border-b border-gray-100 dark:border-gray-700"
                  style="background: linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%);">
-                <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
-                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-                        </svg>
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
+                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="text-white font-bold text-sm uppercase tracking-wide">Riwayat Pengambilan Terkini</h2>
+                            @if(request()->hasAny(['filter_date','filter_month','filter_year']))
+                            <p class="text-purple-200 text-xs mt-0.5">
+                                Filter:
+                                @if(request('filter_date')) Tgl {{ \Carbon\Carbon::parse(request('filter_date'))->format('d/m/Y') }}@endif
+                                @if(request('filter_month')) Bln {{ ['01'=>'Jan','02'=>'Feb','03'=>'Mar','04'=>'Apr','05'=>'Mei','06'=>'Jun','07'=>'Jul','08'=>'Agu','09'=>'Sep','10'=>'Okt','11'=>'Nov','12'=>'Des'][request('filter_month')] ?? '' }}@endif
+                                @if(request('filter_year')) Thn {{ request('filter_year') }}@endif
+                            </p>
+                            @else
+                            <p class="text-purple-200 text-xs mt-0.5" x-show="filterQuery.length > 0">
+                                Filter: <span class="font-semibold" x-text="filterQuery"></span>
+                            </p>
+                            @endif
+                        </div>
                     </div>
-                    <div>
-                        <h2 class="text-white font-bold text-sm uppercase tracking-wide">Riwayat Pengambilan Terkini</h2>
-                        @if(request()->hasAny(['filter_date','filter_month','filter_year']))
-                        <p class="text-purple-200 text-xs mt-0.5">
-                            Filter:
-                            @if(request('filter_date')) Tgl {{ \Carbon\Carbon::parse(request('filter_date'))->format('d/m/Y') }}@endif
-                            @if(request('filter_month')) Bln {{ ['01'=>'Jan','02'=>'Feb','03'=>'Mar','04'=>'Apr','05'=>'Mei','06'=>'Jun','07'=>'Jul','08'=>'Agu','09'=>'Sep','10'=>'Okt','11'=>'Nov','12'=>'Des'][request('filter_month')] ?? '' }}@endif
-                            @if(request('filter_year')) Thn {{ request('filter_year') }}@endif
-                        </p>
-                        @else
-                        <p class="text-purple-200 text-xs" x-show="filterQuery.length > 0">
-                            Filter: <span class="font-semibold" x-text="filterQuery"></span>
-                        </p>
-                        @endif
+
+                    <div class="flex items-center gap-3">
+                        {{-- Hapus Terpilih Button --}}
+                        <button x-show="selectedLogs.length > 0"
+                                x-transition:enter="transition ease-out duration-200"
+                                x-transition:enter-start="opacity-0 scale-90"
+                                x-transition:enter-end="opacity-100 scale-100"
+                                x-on:click="$dispatch('open-modal', 'bulk-delete-modal')"
+                                class="flex items-center gap-1.5 bg-red-500 hover:bg-red-600 text-white text-xs font-bold px-3 py-2 rounded-lg shadow transition-all">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            </svg>
+                            HAPUS (<span x-text="selectedLogs.length"></span>)
+                        </button>
+                        
+                        {{-- Refresh Tag --}}
+                        <a href="{{ route('souvenir') }}" class="text-xs text-purple-200 hover:text-white font-semibold flex items-center gap-1 transition">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                            Refresh
+                        </a>
                     </div>
                 </div>
 
-                {{-- Hapus Terpilih Button --}}
-                <button x-show="selectedLogs.length > 0"
-                        x-transition:enter="transition ease-out duration-200"
-                        x-transition:enter-start="opacity-0 scale-90"
-                        x-transition:enter-end="opacity-100 scale-100"
-                        x-on:click="$dispatch('open-modal', 'bulk-delete-modal')"
-                        class="flex items-center gap-1.5 bg-red-500 hover:bg-red-600 text-white text-xs font-bold px-3 py-2 rounded-lg shadow transition-all">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                    </svg>
-                    HAPUS (<span x-text="selectedLogs.length"></span>)
-                </button>
+                {{-- Metrics Totals --}}
+                <div class="flex gap-4">
+                    <div class="bg-white/10 rounded-lg px-3 py-1.5 flex flex-col justify-center items-center backdrop-blur-sm border border-white/20">
+                        <span class="text-[10px] text-purple-100 uppercase font-bold tracking-wider mb-0.5">Total Undangan</span>
+                        <span class="text-white font-black text-xs leading-none">{{ $total_guests }} Tamu ({{ $total_pax }} Jatah)</span>
+                    </div>
+                    <div class="bg-white/10 rounded-lg px-3 py-1.5 flex flex-col justify-center items-center backdrop-blur-sm border border-white/20">
+                        <span class="text-[10px] text-purple-100 uppercase font-bold tracking-wider mb-0.5">Total Souvenir Diambil</span>
+                        <span class="text-white font-black text-xs leading-none">{{ $total_actual_pax }} Pcs</span>
+                    </div>
+                </div>
             </div>
 
             {{-- Table --}}

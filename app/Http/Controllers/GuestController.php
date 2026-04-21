@@ -232,9 +232,10 @@ class GuestController extends Controller
                 $triggerGuest = Guest::find(session('open_checkin_modal_id'));
             }
 
-            $total_guests = Guest::where('user_id', Auth::id())->count();
-            $total_pax = Guest::where('user_id', Auth::id())->sum('pax');
-            $total_actual_pax = Guest::where('user_id', Auth::id())->sum('actual_pax');
+            $uniqueGuestIds = (clone $logsQuery)->distinct()->pluck('guest_id');
+            $total_guests = $uniqueGuestIds->count();
+            $total_pax = Guest::whereIn('id', $uniqueGuestIds)->sum('pax');
+            $total_actual_pax = (clone $logsQuery)->sum('pax');
 
             return view('user.server_1.index', compact('logs', 'triggerGuest', 'availableYears', 'total_guests', 'total_pax', 'total_actual_pax'));
         } catch (\Exception $e) {
@@ -365,7 +366,12 @@ class GuestController extends Controller
                 ->orderBy('year', 'desc')
                 ->pluck('year');
 
-            return view('user.souvenir.index', compact('logs', 'availableYears'));
+            $uniqueGuestIds = (clone $logsQuery)->distinct()->pluck('guest_id');
+            $total_guests = $uniqueGuestIds->count();
+            $total_pax = Guest::whereIn('id', $uniqueGuestIds)->sum('souvenir_quota');
+            $total_actual_pax = (clone $logsQuery)->sum('pax');
+
+            return view('user.souvenir.index', compact('logs', 'availableYears', 'total_guests', 'total_pax', 'total_actual_pax'));
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return back()->with('error', 'Data tamu tidak ditemukan.');
         } catch (\Exception $e) {

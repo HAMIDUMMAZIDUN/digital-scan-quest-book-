@@ -178,7 +178,7 @@
                             <td class="py-3 px-3 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-400 text-xs font-bold">{{ $index + 1 }}</span></td>
                              <td class="py-3 px-4">
                                 <div class="flex items-center gap-2">
-                                    <p class="text-sm font-bold text-gray-900 dark:text-white uppercase">@if(request('search')){!! preg_replace('/('.preg_quote(request('search'),'/').')/i','<mark class="bg-yellow-200 rounded px-0.5">$1</mark>',$guest->name) !!}@else{{ $guest->name }}@endif</p>
+                                    <p class="text-sm font-bold text-gray-900 dark:text-white">@if(request('search')){!! preg_replace('/('.preg_quote(request('search'),'/').')/i','<mark class="bg-yellow-200 rounded px-0.5">$1</mark>',$guest->name) !!}@else{{ $guest->name }}@endif</p>
                                     @if($guest->is_vip)
                                         <span class="bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 text-[10px] uppercase font-black px-1.5 py-0.5 rounded border border-amber-300 dark:border-amber-700 shadow-sm">VIP</span>
                                     @endif
@@ -237,7 +237,7 @@
                                             <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/50 flex items-center justify-center flex-shrink-0"><svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg></div>
                                             <div><h2 class="text-base font-bold text-gray-900 dark:text-white">Edit Data Tamu</h2><span class="text-xs font-semibold text-blue-600 bg-blue-50 dark:bg-blue-900/50 px-2 py-0.5 rounded-full">Jatah: {{ $guest->pax }} Orang | {{ $guest->souvenir_quota }} Souvenir</span></div>
                                         </div>
-                                        <div class="mb-4"><x-input-label for="name_{{ $guest->id }}" value="Nama Tamu"/><x-text-input id="name_{{ $guest->id }}" name="name" type="text" class="mt-1 block w-full uppercase text-black" value="{{ $guest->name }}" required/></div>
+                                        <div class="mb-4"><x-input-label for="name_{{ $guest->id }}" value="Nama Tamu"/><x-text-input id="name_{{ $guest->id }}" name="name" type="text" class="mt-1 block w-full text-black" value="{{ $guest->name }}" required/></div>
                                         <div class="mb-4 flex items-center">
                                             <input id="is_vip_{{ $guest->id }}" type="checkbox" name="is_vip" value="1" class="w-5 h-5 rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" {{ $guest->is_vip ? 'checked' : '' }}>
                                             <label for="is_vip_{{ $guest->id }}" class="ml-2 block text-sm text-gray-900 dark:text-gray-300 font-bold uppercase">Tandai sebagai VIP</label>
@@ -314,12 +314,13 @@
                 </div>
                 <div class="p-5">
                     <p class="text-xs font-bold text-gray-500 uppercase mb-3">Pilih Kata Pengantar:</p>
-                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-4">
+                    <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 mb-4">
                         <button id="wa-btn-formal" onclick="setWaTemplate('formal')" class="py-2 px-3 rounded-xl text-xs font-bold border border-gray-200 dark:border-gray-600 transition bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300">📄 Formal</button>
                         <button id="wa-btn-muslim" onclick="setWaTemplate('muslim')" class="py-2 px-3 rounded-xl text-xs font-bold border border-emerald-300 transition ring-2 ring-emerald-500 bg-emerald-50 text-emerald-700">🕌 Muslim</button>
                         <button id="wa-btn-nasrani" onclick="setWaTemplate('nasrani')" class="py-2 px-3 rounded-xl text-xs font-bold border border-gray-200 dark:border-gray-600 transition bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300">✝️ Nasrani</button>
                         <button id="wa-btn-hindu" onclick="setWaTemplate('hindu')" class="py-2 px-3 rounded-xl text-xs font-bold border border-gray-200 dark:border-gray-600 transition bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300">🕉️ Hindu</button>
                         <button id="wa-btn-custom" onclick="setWaTemplate('custom')" class="py-2 px-3 rounded-xl text-xs font-bold border border-gray-200 dark:border-gray-600 transition bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300">✏️ Custom</button>
+                        <button id="wa-btn-link" onclick="setWaTemplate('link')" class="py-2 px-3 rounded-xl text-xs font-bold border border-gray-200 dark:border-gray-600 transition bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300">🔗 Link Saja</button>
                     </div>
                     <textarea class="w-full bg-gray-50 dark:bg-gray-700 rounded-xl p-4 mb-4 text-sm text-gray-700 dark:text-gray-300 h-40 focus:border-emerald-500 focus:ring focus:ring-emerald-200 focus:ring-opacity-50 border border-gray-200 dark:border-gray-600 resize-none shadow-inner" id="wa-preview-box">Memuat preview...</textarea>
                     <div class="flex gap-2">
@@ -358,7 +359,7 @@
             </div>
             <form method="POST" action="{{ route('guests.store') }}">
                 @csrf<input type="hidden" name="source" value="list_tamu">
-                <div class="mb-4"><x-input-label for="manual_name" value="Nama Tamu"/><x-text-input id="manual_name" class="block mt-1 w-full uppercase" type="text" name="name" required autofocus placeholder="Contoh: BPK. BUDI"/></div>
+                <div class="mb-4"><x-input-label for="manual_name" value="Nama Tamu"/><x-text-input id="manual_name" class="block mt-1 w-full" type="text" name="name" required autofocus placeholder="Contoh: Bpk Budi"/></div>
                 <div class="mb-4 flex items-center">
                     <input id="is_vip_new" type="checkbox" name="is_vip" value="1" class="w-5 h-5 rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500">
                     <label for="is_vip_new" class="ml-2 block text-sm text-gray-900 dark:text-gray-300 font-bold uppercase">Tandai sebagai VIP</label>
@@ -497,7 +498,8 @@
             muslim: (nama, link) => `_Assalamualaikum Warahmatullahi Wabarakatuh_\n\nTanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i *${nama}* untuk menghadiri acara kami.\n\n*Berikut link undangan kami*, untuk info lengkap dari acara bisa kunjungi :\n\n${link}\n\nMerupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan untuk hadir dan memberikan doa restu.\n\n*Mohon maaf perihal undangan hanya di bagikan melalui pesan ini.*\n\nDan agar selalu menjaga kesehatan bersama serta datang pada waktu yang telah ditentukan.*\n\nTerima kasih banyak atas perhatiannya.\n\n_Wassalamualaikum Warahmatullahi Wabarakatuh_`,
             nasrani: (nama, link) => `Kepada Yth.\n*${nama}*\n\nSalam Sejahtera Bagi Kita Semua. Tuhan membuat segala sesuatu indah pada waktunya dan mempersatukan kami dalam suatu ikatan pernikahan kudus, semoga Tuhan memberkati dalam mengiringi pernikahan kami.\n\nTanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i: untuk menghadiri acara kami.\n\nBerikut link undangan kami:\n\n${link}\n\nMerupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan untuk hadir dan memberikan doa restu.\n\n*Mohon maaf perihal undangan hanya di bagikan melalui pesan ini.*\n\nDan agar selalu menjaga kesehatan bersama serta datang pada waktu yang telah ditentukan.* Semoga kita semua diberikan kesehatan dan tetap dibawah lindungan-Nya.\n\nTerima kasih.`,
             hindu: (nama, link) => `Kepada Yth.\n*${nama}*\n\nOm Swastiastu\n\nTanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i, teman sekaligus sahabat, untuk menghadiri acara pernikahan kami :\n\nBerikut link undangan kami untuk info lengkap dari acara bisa kunjungi :\n\n${link}\n\nMerupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan untuk hadir dan memberikan doa restu.\n\nMohon maaf perihal undangan hanya di bagikan melalui pesan ini. Dan agar selalu menjaga kesehatan bersama serta datang pada waktu yang telah ditentukan. Terima kasih banyak atas perhatiannya.\n\nOm Shanti, Shanti, Shanti, Om.`,
-            custom: (nama, link) => `Kepada Yth.\n*${nama}*\n\n[Ketik Pesan Custom Anda Di Sini]\n\nLink Undangan: ${link}`
+            custom: (nama, link) => `Kepada Yth.\n*${nama}*\n\n[Ketik Pesan Custom Anda Di Sini]\n\nLink Undangan: ${link}`,
+            link: (nama, link) => `${link}`
         };
 
         // WA Modal state (pure JS, no Alpine dependency)
@@ -522,13 +524,13 @@
         function setWaTemplate(tpl) {
             window._waState.template = tpl;
             // Reset semua tombol ke default
-            ['formal','muslim','nasrani','hindu','custom'].forEach(function(t) {
+            ['formal','muslim','nasrani','hindu','custom','link'].forEach(function(t) {
                 var btn = document.getElementById('wa-btn-' + t);
                 if (!btn) return;
                 btn.className = 'py-2 px-3 rounded-xl text-xs font-bold border border-gray-200 dark:border-gray-600 transition bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300';
             });
             // Highlight tombol aktif
-            var activeColors = { formal: 'ring-2 ring-blue-500 bg-blue-50 text-blue-700', muslim: 'ring-2 ring-emerald-500 bg-emerald-50 text-emerald-700', nasrani: 'ring-2 ring-sky-500 bg-sky-50 text-sky-700', hindu: 'ring-2 ring-orange-500 bg-orange-50 text-orange-700', custom: 'ring-2 ring-indigo-500 bg-indigo-50 text-indigo-700' };
+            var activeColors = { formal: 'ring-2 ring-blue-500 bg-blue-50 text-blue-700', muslim: 'ring-2 ring-emerald-500 bg-emerald-50 text-emerald-700', nasrani: 'ring-2 ring-sky-500 bg-sky-50 text-sky-700', hindu: 'ring-2 ring-orange-500 bg-orange-50 text-orange-700', custom: 'ring-2 ring-indigo-500 bg-indigo-50 text-indigo-700', link: 'ring-2 ring-pink-500 bg-pink-50 text-pink-700' };
             var btn = document.getElementById('wa-btn-' + tpl);
             if (btn) btn.className = 'py-2 px-3 rounded-xl text-xs font-bold border transition ' + activeColors[tpl];
             updateWaPreview();
