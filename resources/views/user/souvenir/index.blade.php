@@ -204,7 +204,7 @@
                             <div>
                                 <div class="flex flex-wrap items-center gap-1.5">
                                     <p class="font-bold text-gray-900 dark:text-white text-sm uppercase" x-text="guest.name"></p>
-                                    <template x-if="guest.is_vip">
+                                    <template x-if="guest.is_vip || /\\bVIP\\b/i.test(guest.name)">
                                         <span class="bg-[#5D4037] text-[#FFCDD2] text-[9px] uppercase font-bold px-2 py-0.5 rounded-full whitespace-nowrap shadow-sm border border-[#4E342E]">VIP</span>
                                     </template>
                                 </div>
@@ -434,7 +434,7 @@
                                         <p class="text-sm font-bold text-gray-900 dark:text-white uppercase leading-tight">
                                             {{ $log->guest->name }}
                                         </p>
-                                        @if($log->guest->is_vip)
+                                        @if($log->guest->is_vip || preg_match('/\\bVIP\\b/i', $log->guest->name))
                                             <span class="bg-[#5D4037] text-[#FFCDD2] text-[9px] uppercase font-bold px-2 py-0.5 rounded-full whitespace-nowrap shadow-sm border border-[#4E342E]">VIP</span>
                                         @endif
                                     </div>
@@ -750,7 +750,8 @@
                                 data.forEach(guest => {
                                     const sisa   = guest.souvenir_quota - (guest.souvenir_pax || 0);
                                     const isFull = sisa <= 0;
-                                    const vipBadge = guest.is_vip ? `<span class="bg-[#5D4037] text-[#FFCDD2] text-[9px] uppercase font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap shadow-sm border border-[#4E342E] ml-1.5 align-middle">VIP</span>` : '';
+                                    const isVip = guest.is_vip || /\\bVIP\\b/i.test(guest.name);
+                                    const vipBadge = isVip ? `<span class="bg-[#5D4037] text-[#FFCDD2] text-[9px] uppercase font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap shadow-sm border border-[#4E342E] ml-1.5 align-middle">VIP</span>` : '';
                                     const item   = document.createElement('div');
                                     item.className = `flex items-center justify-between p-3 cursor-pointer hover:bg-purple-50 transition-colors ${isFull ? 'bg-red-50' : 'bg-white'}`;
                                     item.innerHTML = `

@@ -1,4 +1,4 @@
-﻿<x-app-layout title="List Tamu">
+<x-app-layout title="List Tamu">
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 dark:text-white leading-tight">{{ __('List Tamu') }}</h2>
     </x-slot>
@@ -191,7 +191,7 @@
                              <td class="py-3 px-4">
                                 <div class="flex items-center gap-2">
                                     <p class="text-sm font-bold text-gray-900 dark:text-white">@if(request('search')){!! preg_replace('/('.preg_quote(request('search'),'/').')/i','<mark class="bg-yellow-200 rounded px-0.5">$1</mark>',$guest->name) !!}@else{{ $guest->name }}@endif</p>
-                                    @if($guest->is_vip)
+                                    @if($guest->is_vip || preg_match('/\\bVIP\\b/i', $guest->name))
                                         <span class="bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 text-[10px] uppercase font-black px-1.5 py-0.5 rounded border border-amber-300 dark:border-amber-700 shadow-sm">VIP</span>
                                     @endif
                                 </div>

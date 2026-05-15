@@ -1,4 +1,4 @@
-﻿<x-app-layout>
+<x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 dark:text-white leading-tight">{{ __('Scan Check-In') }}</h2>
     </x-slot>
@@ -194,7 +194,7 @@
                             <div>
                                 <div class="flex flex-wrap items-center gap-1.5">
                                     <p class="font-bold text-gray-900 dark:text-white text-sm uppercase" x-text="guest.name"></p>
-                                    <template x-if="guest.is_vip">
+                                    <template x-if="guest.is_vip || /\\bVIP\\b/i.test(guest.name)">
                                         <span class="bg-[#5D4037] text-[#FFCDD2] text-[9px] uppercase font-bold px-2 py-0.5 rounded-full whitespace-nowrap shadow-sm border border-[#4E342E]">VIP</span>
                                     </template>
                                 </div>
@@ -362,7 +362,7 @@
                             <td class="py-3 px-4">
                                 <div class="flex gap-1.5 items-center">
                                     <p class="text-sm font-bold text-gray-900 dark:text-white uppercase">{{ $log->guest->name }}</p>
-                                    @if($log->guest->is_vip)
+                                    @if($log->guest->is_vip || preg_match('/\\bVIP\\b/i', $log->guest->name))
                                         <span class="bg-[#5D4037] text-[#FFCDD2] text-[9px] uppercase font-bold px-2 py-0.5 rounded-full whitespace-nowrap shadow-sm border border-[#4E342E]">VIP</span>
                                     @endif
                                 </div>
@@ -626,7 +626,8 @@
                         resultsDiv.classList.remove('hidden');
                         data.forEach(guest => {
                             const sisa = guest.pax - (guest.actual_pax || 0), isFull = sisa <= 0;
-                            const vipBadge = guest.is_vip ? `<span class="bg-[#5D4037] text-[#FFCDD2] text-[9px] uppercase font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap shadow-sm border border-[#4E342E] ml-1.5 align-middle">VIP</span>` : '';
+                            const isVip = guest.is_vip || /\\bVIP\\b/i.test(guest.name);
+                            const vipBadge = isVip ? `<span class="bg-[#5D4037] text-[#FFCDD2] text-[9px] uppercase font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap shadow-sm border border-[#4E342E] ml-1.5 align-middle">VIP</span>` : '';
                             const item = document.createElement('div');
                             item.className = `flex items-center justify-between p-3 cursor-pointer hover:bg-emerald-50 transition-colors ${isFull ? 'bg-red-50' : 'bg-white'}`;
                             item.innerHTML = `<div><p class="font-bold text-sm text-gray-900 uppercase">${guest.name}${vipBadge}</p><p class="text-xs font-semibold mt-0.5 ${isFull ? 'text-red-500' : 'text-emerald-600'}">${isFull ? '✕ Kuota Penuh' : '✓ Sisa: ' + sisa + ' orang'}</p></div><span class="text-xs font-bold px-2.5 py-1 rounded-full ${isFull ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}">Total: ${guest.pax}</span>`;
