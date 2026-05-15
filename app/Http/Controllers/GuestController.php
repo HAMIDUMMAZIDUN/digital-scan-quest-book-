@@ -21,7 +21,7 @@ class GuestController extends Controller
 
             // Filter by name (search)
             if ($request->filled('search')) {
-                $query->where('name', 'like', '%' . $request->search . '%');
+                $query->whereRaw('UPPER(name) LIKE ?', ['%' . strtoupper($request->search) . '%']);
             }
 
             // Filter by specific date (YYYY-MM-DD)
@@ -39,15 +39,15 @@ class GuestController extends Controller
                 $query->whereYear('created_at', $request->filter_year);
             }
 
-            // NEW: Filter by VIP status (name prefix "VIP" or is_vip flag)
+            // NEW: Filter by VIP status (name contains "VIP" or is_vip flag)
             if ($request->filled('filter_vip')) {
                 if ($request->filter_vip == 'vip') {
                     $query->where(function($q) {
-                        $q->where('name', 'like', 'VIP%')
+                        $q->whereRaw('UPPER(name) LIKE ?', ['%VIP%'])
                           ->orWhere('is_vip', true);
                     });
                 } elseif ($request->filter_vip == 'regular') {
-                    $query->where('name', 'not like', 'VIP%')
+                    $query->whereRaw('UPPER(name) NOT LIKE ?', ['%VIP%'])
                           ->where('is_vip', false);
                 }
             }
@@ -73,8 +73,22 @@ class GuestController extends Controller
             $query = $request->get('query');
             if (!$query) return response()->json([]);
 
-            $guests = Guest::where('user_id', Auth::id())
-                            ->where('name', 'like', '%' . $query . '%')
+            $query_obj = Guest::where('user_id', Auth::id());
+
+            // Handle VIP filter from request
+            if ($request->filled('filter_vip')) {
+                if ($request->filter_vip == 'vip') {
+                    $query_obj->where(function($q) {
+                        $q->whereRaw('UPPER(name) LIKE ?', ['%VIP%'])
+                          ->orWhere('is_vip', true);
+                    });
+                } elseif ($request->filter_vip == 'regular') {
+                    $query_obj->whereRaw('UPPER(name) NOT LIKE ?', ['%VIP%'])
+                          ->where('is_vip', false);
+                }
+            }
+
+            $guests = $query_obj->whereRaw('UPPER(name) LIKE ?', ['%' . strtoupper($query) . '%'])
                             ->limit(100)
                             ->get(['id', 'name', 'pax', 'actual_pax', 'souvenir_pax', 'souvenir_quota', 'check_in_at', 'is_vip']);
 
@@ -194,16 +208,30 @@ class GuestController extends Controller
         try {
             if ($request->has('search') && $request->filled('search')) {
                 $keyword = $request->search;
-                $guest   = Guest::where('user_id', Auth::id())->where('name', $keyword)->first();
+                $searchQuery = Guest::where('user_id', Auth::id());
 
+                // Apply VIP filter to manual search
+                if ($request->filled('filter_vip')) {
+                    if ($request->filter_vip == 'vip') {
+                        $searchQuery->where(function($q) {
+                            $q->whereRaw('UPPER(name) LIKE ?', ['%VIP%'])
+                              ->orWhere('is_vip', true);
+                        });
+                    } elseif ($request->filter_vip == 'regular') {
+                        $searchQuery->whereRaw('UPPER(name) NOT LIKE ?', ['%VIP%'])
+                                    ->where('is_vip', false);
+                    }
+                }
+
+                $guest = (clone $searchQuery)->whereRaw('UPPER(name) = ?', [strtoupper($keyword)])->first();
                 if (!$guest) {
-                    $guest = Guest::where('user_id', Auth::id())->where('name', 'like', '%' . $keyword . '%')->first();
+                    $guest = (clone $searchQuery)->whereRaw('UPPER(name) LIKE ?', ['%' . strtoupper($keyword) . '%'])->first();
                 }
 
                 if ($guest) {
-                    return redirect()->route('server1')->with('open_checkin_modal_id', $guest->id);
+                    return redirect()->route('server1', ['filter_vip' => $request->filter_vip])->with('open_checkin_modal_id', $guest->id);
                 } else {
-                    return redirect()->route('server1')
+                    return redirect()->route('server1', ['filter_vip' => $request->filter_vip])
                         ->with('error', "GAGAL: Tamu '{$keyword}' TIDAK DITEMUKAN.")
                         ->with('not_found_name', $keyword);
                 }
@@ -232,12 +260,12 @@ class GuestController extends Controller
             if ($request->filled('filter_vip')) {
                 if ($request->filter_vip == 'vip') {
                     $logsQuery->whereHas('guest', function ($q) {
-                        $q->where('name', 'like', 'VIP%')
+                        $q->whereRaw('UPPER(name) LIKE ?', ['%VIP%'])
                           ->orWhere('is_vip', true);
                     });
                 } elseif ($request->filter_vip == 'regular') {
                     $logsQuery->whereHas('guest', function ($q) {
-                        $q->where('name', 'not like', 'VIP%')
+                        $q->whereRaw('UPPER(name) NOT LIKE ?', ['%VIP%'])
                           ->where('is_vip', false);
                     });
                 }
@@ -358,8 +386,23 @@ class GuestController extends Controller
 
             if ($request->has('search') && $request->filled('search')) {
                 $keyword = $request->search;
-                $guest   = Guest::where('user_id', Auth::id())->where('name', 'like', '%' . $keyword . '%')->first();
-                if ($guest) return redirect()->route('souvenir', ['guest_id' => $guest->id, 'pax_in' => 1]);
+                $searchQuery = Guest::where('user_id', Auth::id());
+
+                // Apply VIP filter to manual search
+                if ($request->filled('filter_vip')) {
+                    if ($request->filter_vip == 'vip') {
+                        $searchQuery->where(function($q) {
+                            $q->whereRaw('UPPER(name) LIKE ?', ['%VIP%'])
+                              ->orWhere('is_vip', true);
+                        });
+                    } elseif ($request->filter_vip == 'regular') {
+                        $searchQuery->whereRaw('UPPER(name) NOT LIKE ?', ['%VIP%'])
+                                    ->where('is_vip', false);
+                    }
+                }
+
+                $guest = $searchQuery->whereRaw('UPPER(name) LIKE ?', ['%' . strtoupper($keyword) . '%'])->first();
+                if ($guest) return redirect()->route('souvenir', ['guest_id' => $guest->id, 'pax_in' => 1, 'filter_vip' => $request->filter_vip]);
                 return back()->with('error', "Tamu '{$keyword}' tidak ditemukan.")->with('not_found_name', $keyword);
             }
 
@@ -386,12 +429,12 @@ class GuestController extends Controller
             if ($request->filled('filter_vip')) {
                 if ($request->filter_vip == 'vip') {
                     $logsQuery->whereHas('guest', function ($q) {
-                        $q->where('name', 'like', 'VIP%')
+                        $q->whereRaw('UPPER(name) LIKE ?', ['%VIP%'])
                           ->orWhere('is_vip', true);
                     });
                 } elseif ($request->filter_vip == 'regular') {
                     $logsQuery->whereHas('guest', function ($q) {
-                        $q->where('name', 'not like', 'VIP%')
+                        $q->whereRaw('UPPER(name) NOT LIKE ?', ['%VIP%'])
                           ->where('is_vip', false);
                     });
                 }

@@ -182,7 +182,7 @@
                     <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none"><svg class="w-5 h-5 text-blue-400 group-focus-within:text-blue-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></div>
                     <div x-show="searchLoading" class="absolute inset-y-0 right-4 flex items-center"><svg class="animate-spin h-4 w-4 text-blue-500" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg></div>
                     <input type="text" x-model="filterQuery"
-                           @input.debounce.300ms="if(filterQuery.length<2){searchResults=[];return;}searchLoading=true;fetch(`{{ route('guests.ajax_search') }}?query=${encodeURIComponent(filterQuery)}`).then(r=>r.json()).then(d=>{searchResults=d;searchLoading=false;}).catch(()=>{searchLoading=false;});"
+                           @input.debounce.300ms="if(filterQuery.length<2){searchResults=[];return;}searchLoading=true;fetch(`{{ route('guests.ajax_search') }}?query=${encodeURIComponent(filterQuery)}&filter_vip={{ request('filter_vip') }}`).then(r=>r.json()).then(d=>{searchResults=d;searchLoading=false;}).catch(()=>{searchLoading=false;});"
                            class="block w-full py-4 pl-12 pr-10 text-base font-semibold text-gray-900 dark:text-white bg-white dark:bg-gray-800 border-2 border-blue-200 dark:border-blue-800 rounded-xl shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all outline-none placeholder-gray-400"
                            placeholder="Cari nama untuk cek status..." autocomplete="off">
                 </div>
@@ -620,7 +620,7 @@
                 debounceTimer = setTimeout(() => fetchResults(query), 300);
             });
             function fetchResults(query) {
-                fetch(`{{ route('guests.ajax_search') }}?query=${encodeURIComponent(query)}`).then(r => r.json()).then(data => {
+                fetch(`{{ route('guests.ajax_search') }}?query=${encodeURIComponent(query)}&filter_vip={{ request('filter_vip') }}`).then(r => r.json()).then(data => {
                     resultsDiv.innerHTML = '';
                     if (data.length > 0) {
                         resultsDiv.classList.remove('hidden');
@@ -711,7 +711,7 @@
                     stopMobileQR();
                     status.innerHTML = '<span class="text-emerald-600 font-bold">✓ QR terdeteksi: ' + code.data + '</span>';
                     // Proses hasil scan: cari tamu berdasarkan QR code data
-                    fetch(`{{ route('guests.ajax_search') }}?query=${encodeURIComponent(code.data)}`)
+                    fetch(`{{ route('guests.ajax_search') }}?query=${encodeURIComponent(code.data)}&filter_vip={{ request('filter_vip') }}`)
                         .then(r => r.json())
                         .then(data => {
                             if (data.length > 0) {

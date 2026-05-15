@@ -37,6 +37,7 @@ class Guest extends Model
         'pax_online' => 'integer',
         'pax_physical' => 'integer',
         'souvenir_quota' => 'integer',
+        'is_vip' => 'boolean',
     ];
 
     /**

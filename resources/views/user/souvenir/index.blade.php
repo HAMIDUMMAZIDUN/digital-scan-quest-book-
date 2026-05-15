@@ -182,7 +182,7 @@
                            @input.debounce.300ms="
                                 if(filterQuery.length < 2) { searchResults = []; return; }
                                 searchLoading = true;
-                                fetch(`{{ route('guests.ajax_search') }}?query=${encodeURIComponent(filterQuery)}`)
+                                fetch(`{{ route('guests.ajax_search') }}?query=${encodeURIComponent(filterQuery)}&filter_vip={{ request('filter_vip') }}`)
                                     .then(res => res.json())
                                     .then(data => { searchResults = data; searchLoading = false; })
                                     .catch(() => { searchLoading = false; });
@@ -741,7 +741,7 @@
                     return;
                 }
                 debounceTimer = setTimeout(() => {
-                    fetch(`{{ route('guests.ajax_search') }}?query=${encodeURIComponent(query)}`)
+                    fetch(`{{ route('guests.ajax_search') }}?query=${encodeURIComponent(query)}&filter_vip={{ request('filter_vip') }}`)
                         .then(res => res.json())
                         .then(data => {
                             resultsDiv.innerHTML = '';
@@ -839,7 +839,7 @@
                 if (code && code.data) {
                     stopSouvQR();
                     status.innerHTML = '<span class="text-emerald-600 font-bold">✓ QR terdeteksi: ' + code.data + '</span>';
-                    fetch(`{{ route('guests.ajax_search') }}?query=${encodeURIComponent(code.data)}`)
+                    fetch(`{{ route('guests.ajax_search') }}?query=${encodeURIComponent(code.data)}&filter_vip={{ request('filter_vip') }}`)
                         .then(r => r.json())
                         .then(data => {
                             if (data.length > 0) {
