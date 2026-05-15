@@ -266,9 +266,20 @@
                     </select>
                 </div>
 
+                {{-- Filter VIP --}}
+                <div class="flex-1 min-w-[120px]">
+                    <select name="filter_vip"
+                            class="w-full text-sm bg-white dark:bg-gray-800 border border-amber-300 dark:border-amber-700 rounded-lg px-3 py-2 text-gray-900 dark:text-white focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition font-bold"
+                            onchange="this.form.submit()">
+                        <option value="">Semua Riwayat</option>
+                        <option value="vip" {{ request('filter_vip') == 'vip' ? 'selected' : '' }}>VIP ONLY</option>
+                        <option value="regular" {{ request('filter_vip') == 'regular' ? 'selected' : '' }}>REGULAR</option>
+                    </select>
+                </div>
+
                 <button type="submit" class="px-3 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-lg transition active:scale-95 whitespace-nowrap">Terapkan</button>
 
-                @if(request()->hasAny(['filter_date','filter_month','filter_year']))
+                @if(request()->hasAny(['filter_date','filter_month','filter_year','filter_vip']))
                     <a href="{{ route('souvenir') }}" class="px-3 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-xs font-bold rounded-lg transition flex items-center gap-1 whitespace-nowrap">
                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg> Reset
                     </a>
@@ -317,12 +328,13 @@
                         </div>
                         <div>
                             <h2 class="text-white font-bold text-sm uppercase tracking-wide">Riwayat Pengambilan Terkini</h2>
-                            @if(request()->hasAny(['filter_date','filter_month','filter_year']))
+                            @if(request()->hasAny(['filter_date','filter_month','filter_year','filter_vip']))
                             <p class="text-purple-200 text-xs mt-0.5">
                                 Filter:
                                 @if(request('filter_date')) Tgl {{ \Carbon\Carbon::parse(request('filter_date'))->format('d/m/Y') }}@endif
                                 @if(request('filter_month')) Bln {{ ['01'=>'Jan','02'=>'Feb','03'=>'Mar','04'=>'Apr','05'=>'Mei','06'=>'Jun','07'=>'Jul','08'=>'Agu','09'=>'Sep','10'=>'Okt','11'=>'Nov','12'=>'Des'][request('filter_month')] ?? '' }}@endif
                                 @if(request('filter_year')) Thn {{ request('filter_year') }}@endif
+                                @if(request('filter_vip')) [{{ strtoupper(request('filter_vip')) }}]@endif
                             </p>
                             @else
                             <p class="text-purple-200 text-xs mt-0.5" x-show="filterQuery.length > 0">

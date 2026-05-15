@@ -57,7 +57,7 @@
                                 <input type="text" name="search" value="{{ request('search') }}" class="block w-full pl-10 pr-4 py-2.5 text-sm bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition" placeholder="Cari nama tamu..." autofocus autocomplete="off">
                             </div>
                             <button type="submit" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition whitespace-nowrap active:scale-95">Cari</button>
-                            @if(request()->hasAny(['search','filter_date','filter_month','filter_year']))
+                            @if(request()->hasAny(['search','filter_date','filter_month','filter_year','filter_vip']))
                                 <a href="{{ route('guests.index') }}" class="px-4 py-2.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-sm font-semibold rounded-xl transition whitespace-nowrap flex items-center gap-1">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                                     Reset
@@ -118,6 +118,17 @@
                             </select>
                         </div>
 
+                        {{-- Filter VIP --}}
+                        <div class="flex-1 min-w-[120px]">
+                            <select name="filter_vip"
+                                    class="w-full text-sm bg-white dark:bg-gray-800 border border-amber-300 dark:border-amber-700 rounded-lg px-3 py-2 text-gray-900 dark:text-white focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition font-bold"
+                                    onchange="this.form.submit()">
+                                <option value="">Semua Tamu</option>
+                                <option value="vip" {{ request('filter_vip') == 'vip' ? 'selected' : '' }}>VIP ONLY</option>
+                                <option value="regular" {{ request('filter_vip') == 'regular' ? 'selected' : '' }}>REGULAR</option>
+                            </select>
+                        </div>
+
                         <button type="submit" class="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg transition active:scale-95 whitespace-nowrap">
                             Terapkan
                         </button>
@@ -146,12 +157,13 @@
                     <div class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center"><svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg></div>
                     <div>
                         <h2 class="text-white font-bold text-sm uppercase tracking-wide">Daftar Tamu Undangan</h2>
-                        @if(request()->hasAny(['filter_date','filter_month','filter_year']))
+                        @if(request()->hasAny(['filter_date','filter_month','filter_year','filter_vip']))
                         <p class="text-blue-200 text-xs mt-0.5">
                             Filter aktif:
                             @if(request('filter_date')) Tgl {{ \Carbon\Carbon::parse(request('filter_date'))->format('d/m/Y') }}@endif
                             @if(request('filter_month')) Bln {{ ['01'=>'Jan','02'=>'Feb','03'=>'Mar','04'=>'Apr','05'=>'Mei','06'=>'Jun','07'=>'Jul','08'=>'Agu','09'=>'Sep','10'=>'Okt','11'=>'Nov','12'=>'Des'][request('filter_month')] ?? '' }}@endif
                             @if(request('filter_year')) Thn {{ request('filter_year') }}@endif
+                            @if(request('filter_vip')) [{{ strtoupper(request('filter_vip')) }}]@endif
                         </p>
                         @endif
                     </div>

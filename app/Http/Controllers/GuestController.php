@@ -39,6 +39,19 @@ class GuestController extends Controller
                 $query->whereYear('created_at', $request->filter_year);
             }
 
+            // NEW: Filter by VIP status (name prefix "VIP" or is_vip flag)
+            if ($request->filled('filter_vip')) {
+                if ($request->filter_vip == 'vip') {
+                    $query->where(function($q) {
+                        $q->where('name', 'like', 'VIP%')
+                          ->orWhere('is_vip', true);
+                    });
+                } elseif ($request->filter_vip == 'regular') {
+                    $query->where('name', 'not like', 'VIP%')
+                          ->where('is_vip', false);
+                }
+            }
+
             $guests = $query->orderBy('created_at', 'desc')->get();
 
             // Get available years for the year filter dropdown
@@ -215,6 +228,21 @@ class GuestController extends Controller
                 $logsQuery->whereYear('created_at', $request->filter_year);
             }
 
+            // NEW: Filter by VIP status
+            if ($request->filled('filter_vip')) {
+                if ($request->filter_vip == 'vip') {
+                    $logsQuery->whereHas('guest', function ($q) {
+                        $q->where('name', 'like', 'VIP%')
+                          ->orWhere('is_vip', true);
+                    });
+                } elseif ($request->filter_vip == 'regular') {
+                    $logsQuery->whereHas('guest', function ($q) {
+                        $q->where('name', 'not like', 'VIP%')
+                          ->where('is_vip', false);
+                    });
+                }
+            }
+
             $logs = $logsQuery->orderBy('created_at', 'desc')->limit(200)->get();
 
             // Available years for year filter dropdown
@@ -352,6 +380,21 @@ class GuestController extends Controller
             // Filter by year
             if ($request->filled('filter_year')) {
                 $logsQuery->whereYear('created_at', $request->filter_year);
+            }
+
+            // NEW: Filter by VIP status
+            if ($request->filled('filter_vip')) {
+                if ($request->filter_vip == 'vip') {
+                    $logsQuery->whereHas('guest', function ($q) {
+                        $q->where('name', 'like', 'VIP%')
+                          ->orWhere('is_vip', true);
+                    });
+                } elseif ($request->filter_vip == 'regular') {
+                    $logsQuery->whereHas('guest', function ($q) {
+                        $q->where('name', 'not like', 'VIP%')
+                          ->where('is_vip', false);
+                    });
+                }
             }
 
             $logs = $logsQuery->orderBy('created_at', 'desc')->limit(200)->get();
