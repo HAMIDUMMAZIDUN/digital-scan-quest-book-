@@ -35,12 +35,17 @@ class GuestsImport implements ToModel, WithHeadingRow
         $is_fisik = (int)$fisik_value > 0;
 
 
-        // Cek Kolom VIP 
+        // Cek Kolom VIP (Logika Agresif)
         $is_vip = 0;
-        if (isset($row['vip']) && (int)$row['vip'] > 0) {
-            $is_vip = 1;
-        } elseif (isset($row['status_vip']) && (int)$row['status_vip'] > 0) {
-            $is_vip = 1;
+        foreach ($row as $key => $value) {
+            $slugKey = strtolower(str_replace([' ', '_', '-'], '', (string)$key));
+            if (strpos($slugKey, 'vip') !== false) {
+                $val = strtolower(trim((string)$value));
+                if ($val === '1' || $val === 'ya' || $val === 'yes' || $val === 'y' || $val === 'vip' || $val === 'true' || (int)$val > 0) {
+                    $is_vip = 1;
+                    break;
+                }
+            }
         }
 
         // SIMPAN KE DATABASE

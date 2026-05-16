@@ -52,6 +52,15 @@ class GuestController extends Controller
                 }
             }
 
+            // NEW: Filter by Invitation Type (Online / Physical)
+            if ($request->filled('filter_invitation')) {
+                if ($request->filter_invitation == 'online') {
+                    $query->where('is_online_invited', true);
+                } elseif ($request->filter_invitation == 'physical') {
+                    $query->where('is_physical_invited', true);
+                }
+            }
+
             $guests = $query->orderBy('created_at', 'desc')->get();
 
             // Get available years for the year filter dropdown

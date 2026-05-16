@@ -57,7 +57,7 @@
                                 <input type="text" name="search" value="{{ request('search') }}" class="block w-full pl-10 pr-4 py-2.5 text-sm bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition" placeholder="Cari nama tamu..." autofocus autocomplete="off">
                             </div>
                             <button type="submit" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition whitespace-nowrap active:scale-95">Cari</button>
-                            @if(request()->hasAny(['search','filter_date','filter_month','filter_year','filter_vip']))
+                            @if(request()->hasAny(['search','filter_date','filter_month','filter_year','filter_vip','filter_invitation']))
                                 <a href="{{ route('guests.index') }}" class="px-4 py-2.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-sm font-semibold rounded-xl transition whitespace-nowrap flex items-center gap-1">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                                     Reset
@@ -123,9 +123,20 @@
                             <select name="filter_vip"
                                     class="w-full text-sm bg-white dark:bg-gray-800 border border-amber-300 dark:border-amber-700 rounded-lg px-3 py-2 text-gray-900 dark:text-white focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition font-bold"
                                     onchange="this.form.submit()">
-                                <option value="">Semua Tamu</option>
+                                <option value="">Semua Tamu (VIP/Reg)</option>
                                 <option value="vip" {{ request('filter_vip') == 'vip' ? 'selected' : '' }}>VIP ONLY</option>
                                 <option value="regular" {{ request('filter_vip') == 'regular' ? 'selected' : '' }}>REGULAR</option>
+                            </select>
+                        </div>
+
+                        {{-- Filter Undangan (Online / Offline) --}}
+                        <div class="flex-1 min-w-[120px]">
+                            <select name="filter_invitation"
+                                    class="w-full text-sm bg-white dark:bg-gray-800 border border-emerald-300 dark:border-emerald-700 rounded-lg px-3 py-2 text-gray-900 dark:text-white focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition font-bold"
+                                    onchange="this.form.submit()">
+                                <option value="">Semua Undangan</option>
+                                <option value="online" {{ request('filter_invitation') == 'online' ? 'selected' : '' }}>ONLINE ONLY</option>
+                                <option value="physical" {{ request('filter_invitation') == 'physical' ? 'selected' : '' }}>OFFLINE/FISIK ONLY</option>
                             </select>
                         </div>
 
