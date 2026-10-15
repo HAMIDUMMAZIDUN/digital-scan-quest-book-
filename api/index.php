@@ -4,6 +4,12 @@
  * Vercel Serverless Function Entry Point for Laravel
  */
 
+// Handle HTTPS behind Vercel edge reverse proxy
+if (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') {
+    $_SERVER['HTTPS'] = 'on';
+    $_SERVER['SERVER_PORT'] = 443;
+}
+
 // Pastikan folder-folder /tmp dibuat untuk serverless file cache, views, sessions, dan logs
 $tmpDirs = [
     '/tmp/storage/framework/views',
