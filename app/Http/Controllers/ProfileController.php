@@ -27,6 +27,11 @@ class ProfileController extends Controller
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
         try {
+            // Lindungi akun admin utama dari perubahan data
+            if ($request->user()->email === 'admin@wedding.com') {
+                return Redirect::route('profile.edit')->with('error', 'Akun Administrator utama tidak dapat diubah!');
+            }
+
             $request->user()->fill($request->validated());
 
             if ($request->hasFile('layar_sapa_photo')) {
@@ -57,6 +62,11 @@ class ProfileController extends Controller
     public function destroy(Request $request): RedirectResponse
     {
         try {
+            // Lindungi akun admin utama dari penghapusan
+            if ($request->user()->email === 'admin@wedding.com') {
+                return Redirect::route('profile.edit')->with('error', 'Akun Administrator utama tidak dapat dihapus!');
+            }
+
             $request->validateWithBag('userDeletion', [
                 'password' => ['required', 'current_password'],
             ]);

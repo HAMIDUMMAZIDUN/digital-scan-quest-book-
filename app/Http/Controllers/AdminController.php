@@ -54,6 +54,11 @@ class AdminController extends Controller
     public function destroy(User $user)
     {
         try {
+            // Lindungi akun admin utama dari penghapusan
+            if ($user->email === 'admin@wedding.com') {
+                return back()->with('error', 'Akun Administrator utama tidak dapat dihapus!');
+            }
+
             if ($user->id === Auth::id()) {
                 return back()->with('error', 'Anda tidak dapat menghapus akun sendiri!');
             }

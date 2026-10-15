@@ -18,9 +18,8 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         
         body, html {
-            height: 100%;
+            min-height: 100%;
             width: 100%;
-            overflow: hidden;
             font-family: 'Montserrat', sans-serif;
         }
 
@@ -43,9 +42,9 @@
 <body class="antialiased">
     <div class="fixed inset-0 bg-black/30 z-0"></div>
 
-    <div class="relative z-10 flex flex-col justify-center items-center h-full w-full">
+    <div class="relative z-10 flex flex-col justify-center items-center min-h-screen w-full py-8">
         
-        <div class="w-full sm:max-w-md px-8 py-10 sm:rounded-[30px] relative overflow-hidden glass-shadow
+        <div class="w-full sm:max-w-md px-8 py-8 sm:rounded-[30px] relative overflow-hidden glass-shadow
                     bg-white/20              
                     backdrop-blur-md">
             
@@ -57,6 +56,69 @@
                 <p class="font-sans-serif text-[10px] uppercase tracking-[4px] text-white/90 font-bold">Digital Guestbook By Biru ID</p>
             </div>
             <x-auth-session-status class="mb-4" :status="session('status')" />
+
+            <!-- Akun Demo Vercel - Credential Cards -->
+            <div class="mb-5 space-y-2.5">
+
+                <!-- Card 1: Admin -->
+                <div class="rounded-2xl bg-white/90 backdrop-blur-sm overflow-hidden shadow-sm">
+                    <div class="flex items-center justify-between px-3.5 pt-3 pb-2">
+                        <div>
+                            <div class="font-sans-serif text-[11px] font-bold uppercase tracking-wider text-gray-800">Akses Login Administrator</div>
+                            <div class="font-sans-serif text-[10px] text-gray-500">Gunakan kredensial berikut untuk masuk dengan hak akses Admin:</div>
+                        </div>
+                        <span class="font-sans-serif text-[10px] font-semibold text-indigo-500 whitespace-nowrap ml-2">Demo / Admin</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 px-3.5 pb-2">
+                        <div class="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
+                            <div class="font-sans-serif text-[9px] font-bold uppercase tracking-wider text-gray-400 mb-0.5">Username</div>
+                            <div class="font-sans-serif text-[12px] font-semibold text-gray-800">admin</div>
+                        </div>
+                        <div class="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
+                            <div class="font-sans-serif text-[9px] font-bold uppercase tracking-wider text-gray-400 mb-0.5">Password</div>
+                            <div class="font-sans-serif text-[12px] font-semibold text-gray-800">password</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 px-3.5 pb-3">
+                        <button type="button" onclick="fillDemo('admin@wedding.com','password')"
+                                class="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-sans-serif text-[11px] font-bold px-4 py-2 rounded-lg transition-all duration-150 shadow-sm active:scale-95">
+                            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg>
+                            Isi Otomatis
+                        </button>
+                        <span class="font-sans-serif text-[10px] text-gray-400">Klik untuk langsung mengisi form</span>
+                    </div>
+                </div>
+
+                <!-- Card 2: Mempelai -->
+                <div class="rounded-2xl bg-white/90 backdrop-blur-sm overflow-hidden shadow-sm">
+                    <div class="flex items-center justify-between px-3.5 pt-3 pb-2">
+                        <div>
+                            <div class="font-sans-serif text-[11px] font-bold uppercase tracking-wider text-gray-800">Akses Login Mempelai</div>
+                            <div class="font-sans-serif text-[10px] text-gray-500">Gunakan kredensial berikut untuk masuk dengan hak akses User:</div>
+                        </div>
+                        <span class="font-sans-serif text-[10px] font-semibold text-rose-500 whitespace-nowrap ml-2">Demo / User</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 px-3.5 pb-2">
+                        <div class="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
+                            <div class="font-sans-serif text-[9px] font-bold uppercase tracking-wider text-gray-400 mb-0.5">Username</div>
+                            <div class="font-sans-serif text-[12px] font-semibold text-gray-800">mempelai</div>
+                        </div>
+                        <div class="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
+                            <div class="font-sans-serif text-[9px] font-bold uppercase tracking-wider text-gray-400 mb-0.5">Password</div>
+                            <div class="font-sans-serif text-[12px] font-semibold text-gray-800">password</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 px-3.5 pb-3">
+                        <button type="button" onclick="fillDemo('mempelai@wedding.com','password')"
+                                class="flex items-center gap-1.5 bg-rose-500 hover:bg-rose-600 active:bg-rose-700 text-white font-sans-serif text-[11px] font-bold px-4 py-2 rounded-lg transition-all duration-150 shadow-sm active:scale-95">
+                            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg>
+                            Isi Otomatis
+                        </button>
+                        <span class="font-sans-serif text-[10px] text-gray-400">Klik untuk langsung mengisi form</span>
+                    </div>
+                </div>
+
+            </div>
 
             <form method="POST" action="{{ route('login') }}">
                 @csrf
@@ -120,6 +182,11 @@
                 eyeOpen.classList.remove('hidden');
                 eyeClosed.classList.add('hidden');
             }
+        }
+
+        function fillDemo(email, password) {
+            document.getElementById('email').value = email;
+            document.getElementById('password').value = password;
         }
     </script>
 </body>
