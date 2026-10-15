@@ -22,10 +22,11 @@ class Role
         }
 
         // Cek apakah role user sesuai dengan yang diminta (admin/user)
-        // Pastikan kolom di database table 'users' bernama 'role'
         if (Auth::user()->role !== $role) {
-            // Jika role tidak cocok, lempar error 403 (Forbidden) atau redirect dashboard
-            return redirect('/dashboard'); 
+            if ($role === 'admin') {
+                return redirect()->route('guests.index');
+            }
+            return redirect()->route('admin.dashboard'); 
         }
 
         return $next($request);

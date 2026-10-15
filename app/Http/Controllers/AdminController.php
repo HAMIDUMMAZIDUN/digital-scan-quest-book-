@@ -20,7 +20,10 @@ class AdminController extends Controller
 
             return view('admin.dashboard', compact('users', 'guestsWithPhotos'));
         } catch (\Exception $e) {
-            return back()->with('error', 'Gagal memuat halaman dashboard: ' . $e->getMessage());
+            $users = User::all();
+            $guestsWithPhotos = collect();
+            session()->flash('error', 'Gagal memuat beberapa data: ' . $e->getMessage());
+            return view('admin.dashboard', compact('users', 'guestsWithPhotos'));
         }
     }
 

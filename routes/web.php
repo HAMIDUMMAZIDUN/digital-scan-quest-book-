@@ -25,9 +25,9 @@ Route::get('/dashboard', function () {
     } 
     
     return redirect()->route('guests.index');
-})->middleware(['auth', 'verified'])->name('dashboard');
+})->middleware(['auth'])->name('dashboard');
 
-Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminController::class, 'index'])->name('dashboard');
     Route::post('/users', [AdminController::class, 'store'])->name('users.store');
     Route::delete('/users/{user}', [AdminController::class, 'destroy'])->name('users.destroy');
@@ -35,7 +35,7 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
     Route::post('/delete-selected-photos', [AdminController::class, 'deleteSelectedPhotos'])->name('delete_selected_photos');
 });
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth'])->group(function () {
 
     Route::get('/api/guests/search', [GuestController::class, 'ajaxSearch'])->name('guests.ajax_search');
 
