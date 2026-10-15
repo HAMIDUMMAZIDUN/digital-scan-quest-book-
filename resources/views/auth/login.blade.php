@@ -72,8 +72,8 @@
                     </div>
                     <div class="grid grid-cols-2 gap-2 px-3.5 pb-2">
                         <div class="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
-                            <div class="font-sans-serif text-[9px] font-bold uppercase tracking-wider text-gray-400 mb-0.5">Username</div>
-                            <div class="font-sans-serif text-[12px] font-semibold text-gray-800">admin</div>
+                            <div class="font-sans-serif text-[9px] font-bold uppercase tracking-wider text-gray-400 mb-0.5">Email</div>
+                            <div class="font-sans-serif text-[12px] font-semibold text-gray-800">admin@gmail.com</div>
                         </div>
                         <div class="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
                             <div class="font-sans-serif text-[9px] font-bold uppercase tracking-wider text-gray-400 mb-0.5">Password</div>
@@ -81,7 +81,7 @@
                         </div>
                     </div>
                     <div class="flex items-center gap-3 px-3.5 pb-3">
-                        <button type="button" onclick="fillDemo('admin@wedding.com','password')"
+                        <button type="button" onclick="fillDemo('admin@gmail.com','password')"
                                 class="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-sans-serif text-[11px] font-bold px-4 py-2 rounded-lg transition-all duration-150 shadow-sm active:scale-95">
                             <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg>
                             Isi Otomatis
@@ -101,8 +101,8 @@
                     </div>
                     <div class="grid grid-cols-2 gap-2 px-3.5 pb-2">
                         <div class="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
-                            <div class="font-sans-serif text-[9px] font-bold uppercase tracking-wider text-gray-400 mb-0.5">Username</div>
-                            <div class="font-sans-serif text-[12px] font-semibold text-gray-800">mempelai</div>
+                            <div class="font-sans-serif text-[9px] font-bold uppercase tracking-wider text-gray-400 mb-0.5">Email</div>
+                            <div class="font-sans-serif text-[12px] font-semibold text-gray-800">mempelai@gmail.com</div>
                         </div>
                         <div class="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
                             <div class="font-sans-serif text-[9px] font-bold uppercase tracking-wider text-gray-400 mb-0.5">Password</div>
@@ -110,7 +110,7 @@
                         </div>
                     </div>
                     <div class="flex items-center gap-3 px-3.5 pb-3">
-                        <button type="button" onclick="fillDemo('mempelai@wedding.com','password')"
+                        <button type="button" onclick="fillDemo('mempelai@gmail.com','password')"
                                 class="flex items-center gap-1.5 bg-rose-500 hover:bg-rose-600 active:bg-rose-700 text-white font-sans-serif text-[11px] font-bold px-4 py-2 rounded-lg transition-all duration-150 shadow-sm active:scale-95">
                             <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/></svg>
                             Isi Otomatis

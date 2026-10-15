@@ -55,7 +55,7 @@ class AdminController extends Controller
     {
         try {
             // Lindungi akun admin utama dari penghapusan
-            if ($user->email === 'admin@wedding.com') {
+            if ($user->email === 'admin@gmail.com') {
                 return back()->with('error', 'Akun Administrator utama tidak dapat dihapus!');
             }
 

@@ -28,7 +28,7 @@ class ProfileController extends Controller
     {
         try {
             // Lindungi akun admin utama dari perubahan data
-            if ($request->user()->email === 'admin@wedding.com') {
+            if ($request->user()->email === 'admin@gmail.com') {
                 return Redirect::route('profile.edit')->with('error', 'Akun Administrator utama tidak dapat diubah!');
             }
 
@@ -63,7 +63,7 @@ class ProfileController extends Controller
     {
         try {
             // Lindungi akun admin utama dari penghapusan
-            if ($request->user()->email === 'admin@wedding.com') {
+            if ($request->user()->email === 'admin@gmail.com') {
                 return Redirect::route('profile.edit')->with('error', 'Akun Administrator utama tidak dapat dihapus!');
             }
 
