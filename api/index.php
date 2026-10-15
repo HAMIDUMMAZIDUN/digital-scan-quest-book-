@@ -24,5 +24,13 @@ foreach ($tmpDirs as $dir) {
     }
 }
 
+// Sinkronkan database SQLite pre-seeded ke /tmp yang writable jika belum ada
+$sqliteSource = __DIR__ . '/../database/database.sqlite';
+$sqliteTarget = '/tmp/database.sqlite';
+if (!file_exists($sqliteTarget) && file_exists($sqliteSource)) {
+    @copy($sqliteSource, $sqliteTarget);
+    @chmod($sqliteTarget, 0666);
+}
+
 // Forward request to Laravel public entrypoint
 require __DIR__ . '/../public/index.php';
