@@ -114,12 +114,12 @@
                             <td class="py-3 px-3 text-center">
                                 <span class="inline-flex flex-col items-center">
                                     <span class="text-xl font-black text-emerald-700 dark:text-emerald-400">
-                                        {{ $guest->pax - ($guest->actual_pax ?? 0) }}
+                                        {{ $guest->actual_pax ?? 0 }}
                                     </span>
                                     <span class="text-[9px] text-gray-500 font-bold uppercase tracking-tighter">
                                         Jatah: {{ $guest->pax }} | Hadir: {{ $guest->actual_pax ?? 0 }}
                                     </span>
-                                    <span class="text-[8px] text-emerald-600 font-black uppercase">Sisa Orang</span>
+                                    <span class="text-[8px] text-emerald-600 font-black uppercase">Orang Hadir</span>
                                 </span>
                             </td>
                             <td class="py-3 px-3 text-center">
