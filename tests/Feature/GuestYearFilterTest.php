@@ -103,4 +103,30 @@ test('guest list, server1, and souvenir pages load available years and filter by
         ->get(route('souvenir', ['filter_year' => 2025]))
         ->assertOk()
         ->assertViewHas('logs', fn ($logs) => $logs->count() === 1 && $logs->first()->guest_id === $guest2025->id);
+
+    // 4. Ajax search endpoint (/api/guests/search) returns JSON and handles normalized script path
+    Guest::create([
+        'user_id' => $user->id,
+        'name' => 'Budi Santoso',
+        'pax' => 2,
+        'pax_online' => 1,
+        'pax_physical' => 1,
+        'actual_pax' => 0,
+        'souvenir_pax' => 0,
+        'souvenir_quota' => 2,
+        'is_online_invited' => true,
+        'is_physical_invited' => true,
+        'is_vip' => false,
+    ]);
+
+    $this->actingAs($user)
+        ->withServerVariables([
+            'SCRIPT_NAME' => '/index.php',
+            'PHP_SELF' => '/index.php',
+            'SCRIPT_FILENAME' => '/var/task/user/api/index.php',
+        ])
+        ->get('/api/guests/search?query=budi&filter_vip=')
+        ->assertOk()
+        ->assertJsonCount(1)
+        ->assertJsonFragment(['name' => 'Budi Santoso']);
 });
