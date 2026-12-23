@@ -64,11 +64,9 @@ class GuestController extends Controller
             $guests = $query->orderBy('created_at', 'desc')->get();
 
             // Get available years for the year filter dropdown
-            $availableYears = Guest::where('user_id', Auth::id())
-                ->selectRaw('YEAR(created_at) as year')
-                ->groupBy('year')
-                ->orderBy('year', 'desc')
-                ->pluck('year');
+            $availableYears = $this->getAvailableYears(
+                Guest::where('user_id', Auth::id())
+            );
 
             return view('user.list_tamu.index', compact('guests', 'availableYears'));
         } catch (\Exception $e) {
@@ -283,14 +281,11 @@ class GuestController extends Controller
             $logs = $logsQuery->orderBy('created_at', 'desc')->limit(200)->get();
 
             // Available years for year filter dropdown
-            $availableYears = GuestLog::whereHas('guest', function ($q) {
+            $availableYears = $this->getAvailableYears(
+                GuestLog::whereHas('guest', function ($q) {
                     $q->where('user_id', Auth::id());
-                })
-                ->where('activity', 'attendance')
-                ->selectRaw('YEAR(created_at) as year')
-                ->groupBy('year')
-                ->orderBy('year', 'desc')
-                ->pluck('year');
+                })->where('activity', 'attendance')
+            );
 
             $triggerGuest = null;
             if (session('open_checkin_modal_id')) {
@@ -452,14 +447,11 @@ class GuestController extends Controller
             $logs = $logsQuery->orderBy('created_at', 'desc')->limit(200)->get();
 
             // Available years for year filter dropdown
-            $availableYears = GuestLog::whereHas('guest', function ($q) {
+            $availableYears = $this->getAvailableYears(
+                GuestLog::whereHas('guest', function ($q) {
                     $q->where('user_id', Auth::id());
-                })
-                ->where('activity', 'souvenir')
-                ->selectRaw('YEAR(created_at) as year')
-                ->groupBy('year')
-                ->orderBy('year', 'desc')
-                ->pluck('year');
+                })->where('activity', 'souvenir')
+            );
 
             $uniqueGuestIds = (clone $logsQuery)->distinct()->pluck('guest_id');
             $total_guests = $uniqueGuestIds->count();
@@ -764,5 +756,26 @@ class GuestController extends Controller
     public function layarSapa()
     {
         return view('user.layar_sapa.index');
+    }
+
+    /**
+     * Extract distinct descending years from created_at across database drivers.
+     */
+    private function getAvailableYears($query)
+    {
+        $column = $query->qualifyColumn('created_at');
+        $driver = $query->getConnection()->getDriverName();
+
+        $yearExpression = match ($driver) {
+            'sqlite' => "CAST(strftime('%Y', {$column}) AS INTEGER)",
+            'pgsql' => "CAST(EXTRACT(YEAR FROM {$column}) AS INTEGER)",
+            default => "YEAR({$column})",
+        };
+
+        return $query->whereNotNull($column)
+            ->selectRaw("{$yearExpression} as year")
+            ->groupBy('year')
+            ->orderBy('year', 'desc')
+            ->pluck('year');
     }
 }
