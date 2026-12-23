@@ -130,12 +130,12 @@
                         </td>
                         <td style="text-transform: uppercase; font-weight: bold;">{{ $guest->name }}</td>
                         <td class="text-center">
-                            <div style="font-weight: bold; font-size: 11px;">{{ $guest->pax - $guest->actual_pax }}</div>
+                            <div style="font-weight: bold; font-size: 11px;">{{ $guest->actual_pax ?? 0 }}</div>
                             <div style="font-size: 7px; color: #666;">JATAH: {{ $guest->pax }}</div>
-                            <div style="font-size: 7px; color: #666;">HADIR: {{ $guest->actual_pax }}</div>
+                            <div style="font-size: 7px; color: #666;">HADIR: {{ $guest->actual_pax ?? 0 }}</div>
                         </td>
                         <td class="text-center">
-                            <div style="font-weight: bold; font-size: 11px; color: #7e22ce;">{{ ($guest->souvenir_quota ?? $guest->pax) - ($guest->souvenir_pax ?? 0) }}</div>
+                            <div style="font-weight: bold; font-size: 11px; color: #7e22ce;">{{ $guest->souvenir_pax ?? 0 }}</div>
                             <div style="font-size: 7px; color: #666;">JATAH: {{ $guest->souvenir_quota ?? $guest->pax }}</div>
                             <div style="font-size: 7px; color: #666;">AMBIL: {{ $guest->souvenir_pax ?? 0 }}</div>
                         </td>

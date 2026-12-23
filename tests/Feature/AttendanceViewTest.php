@@ -4,7 +4,7 @@ use App\Models\Guest;
 use App\Models\User;
 use Carbon\Carbon;
 
-test('attendance page shows actual_pax instead of remaining pax in detail table', function () {
+test('attendance page shows actual_pax and souvenir_pax instead of remaining counts in detail table', function () {
     $user = User::factory()->create();
 
     Guest::create([
@@ -29,5 +29,8 @@ test('attendance page shows actual_pax instead of remaining pax in detail table'
         ->assertSee('Jatah: 5 | Hadir: 2')
         ->assertSee('Orang Hadir')
         ->assertDontSee('Sisa Orang')
-        ->assertSeeInOrder(['Kehadiran', '2', 'Jatah: 5 | Hadir: 2', 'Orang Hadir']);
+        ->assertSee('Jatah: 5 | Ambil: 1')
+        ->assertSee('Souvenir Diambil')
+        ->assertDontSee('Sisa Souvenir')
+        ->assertSeeInOrder(['Kehadiran', '2', 'Jatah: 5 | Hadir: 2', 'Orang Hadir', '1', 'Jatah: 5 | Ambil: 1', 'Souvenir Diambil']);
 });

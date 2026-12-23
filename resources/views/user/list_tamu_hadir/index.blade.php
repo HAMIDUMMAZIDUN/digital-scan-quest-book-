@@ -125,12 +125,12 @@
                             <td class="py-3 px-3 text-center">
                                 <span class="inline-flex flex-col items-center">
                                     <span class="text-xl font-black text-purple-600 dark:text-purple-400">
-                                        {{ ($guest->souvenir_quota ?? $guest->pax) - ($guest->souvenir_pax ?? 0) }}
+                                        {{ $guest->souvenir_pax ?? 0 }}
                                     </span>
                                     <span class="text-[9px] text-gray-500 font-bold uppercase tracking-tighter">
                                         Jatah: {{ $guest->souvenir_quota ?? $guest->pax }} | Ambil: {{ $guest->souvenir_pax ?? 0 }}
                                     </span>
-                                    <span class="text-[8px] text-purple-600 font-black uppercase">Sisa Souvenir</span>
+                                    <span class="text-[8px] text-purple-600 font-black uppercase">Souvenir Diambil</span>
                                 </span>
                             </td>
                             <td class="py-3 px-3 text-center">
